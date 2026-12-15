@@ -1,400 +1,82 @@
-# LearnVanta – Modern Video Learning Platform
+# LearnVanta
 
-**LearnVanta** is a modern, video-based learning platform designed for **Class 8–12 students and college learners**.  
-It organizes **YouTube educational content** into a structured, distraction-free learning experience with features like progress tracking, notes, playlists, and admin content management.
+A video study workspace for Class 8–12 and college learners. Find a lesson by class, subject and chapter, write a note while watching, then return to your last playback position.
 
-The platform is built using a **React + Vite frontend** and a **Django REST Framework backend**, designed to be **scalable, secure, and production-ready**.
+**[Open LearnVanta](https://learn-vanta-platform.vercel.app/)** · [Backend guide](Django-backend/README.md) · [API testing guide](Django-backend/API_TESTING_GUIDE.md)
 
----
+![LearnVanta interface, view 1](https://github.com/user-attachments/assets/dc23cc51-f24a-4799-bdf0-c3188c302130)
 
-## 🌐 Live Demo
+## What you can do
 
-| Service | URL |
-|---------|-----|
-| **Frontend** | https://learn-vanta-platform.vercel.app/ |
+- **Study** with embedded YouTube lessons, search and subject filters.
+- **Organize** favorites, playlists and notes by video or chapter.
+- **Resume** a lesson from your watch history and track progress.
+- **Manage** the curriculum, resources and user activity through the admin tools.
 
----
+<details>
+<summary>Another view of LearnVanta</summary>
 
-# 📸 Screenshots
+![LearnVanta interface, view 2](https://github.com/user-attachments/assets/bd7484ec-0232-4016-96ff-f92a348c24e1)
 
-<img width="1919" height="1071" alt="image" src="https://github.com/user-attachments/assets/dc23cc51-f24a-4799-bdf0-c3188c302130" />
+</details>
 
----
+## Project structure
 
-<img width="1919" height="1060" alt="image" src="https://github.com/user-attachments/assets/bd7484ec-0232-4016-96ff-f92a348c24e1" />
+| Directory | What lives here |
+| --- | --- |
+| [LearnVanta-Frontend](LearnVanta-Frontend/) | React, Vite, React Router and Tailwind CSS |
+| [Django-backend](Django-backend/) | Django REST Framework, PostgreSQL, authentication, content, learner data and activities |
+| [Workflows](.github/workflows/) | GitHub Actions configuration |
 
----
+## Run locally
 
-# 🏗️ Project Architecture
-```bash
-FULL-STACK/
-├── Django-backend/ # Django REST API
-│ ├── accounts/
-│ ├── content/
-│ ├── userdata/
-│ ├── resources/
-│ ├── activities/
-│ ├── edustream_backend/
-│ └── manage.py
-│
-├── LearnVanta-Frontend/ # React + Vite frontend
-│ ├── src/
-│ ├── public/
-│ ├── vite.config.js
-│ └── package.json
-│
-└── .github/workflows/ # CI pipelines
+Use Git, Python with venv, PostgreSQL and Node.js with npm. Start PostgreSQL and create a development database and user before running migrations.
+
+```sh
+git clone https://github.com/faizangit123/LearnVanta-Platform.git
+cd LearnVanta-Platform/Django-backend
+python -m venv .venv
 ```
 
----
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS and Linux.
 
+### Django API
 
----
+Copy [the backend example](Django-backend/.env.example) to `Django-backend/.env`. Generate a local `SECRET_KEY`, set `ALLOWED_HOSTS` to include localhost and set `DATABASE_URL` to your local PostgreSQL connection. Set `FRONTEND_URL` to the origin printed by Vite. Keep backend secrets out of the frontend.
 
-# ✨ Features
-
-## 📖 Learning Experience
-
-- Structured curriculum: **Class → Subject → Chapter → Video**
-- Embedded **YouTube video lessons**
-- **Continue Watching** feature (resume from last timestamp)
-- **Watch history** with progress tracking
-
-## 🔖 Personalization
-
-- Favorites / Bookmarks
-- Custom playlists
-- Personal notes for videos or chapters
-- Dark & Light mode
-
-## 🔍 Discovery
-
-- Smart search
-- Filter by **Class / Subject / Chapter**
-- Related and recommended content
-
-## 👤 User Features
-
-- User authentication (Register / Login)
-- Email verification
-- User profile management
-- Learning progress tracking
-
-## 🛠️ Admin Dashboard
-
-- Manage classes, subjects, chapters, and videos
-- Upload PDFs and learning resources
-- User and content moderation
-- Activity monitoring
-
----
-
-# 🚀 Tech Stack
-
-## Frontend
-
-- React 18
-- Vite
-- React Router v6
-- Tailwind CSS / Custom CSS
-- Lucide React Icons
-
-## Backend
-
-- Django
-- Django REST Framework
-- PostgreSQL
-- JWT / Token Authentication
-- Whitenoise (static file handling)
-
-## DevOps & Deployment
-
-- Docker (for local backend development)
-- GitHub Actions (CI pipeline)
-- Vercel (Frontend hosting)
-- Render (Backend hosting + PostgreSQL database)
-- HTTPS enabled by default
-
----
-
-# 📂 Full Project Structure
-```bash
-Django-backend/
-├── accounts/ # User authentication & profiles
-├── content/ # Classes, Subjects, Chapters, Videos
-├── userdata/ # Watch History, Favorites, Notes, Playlists
-├── resources/ # PDF resources
-├── activities/ # Activity logging
-├── edustream_backend/ # Main Django project
-├── media/ # Uploaded files
-├── manage.py
-├── requirements.txt
-└── .env
-
-LearnVanta-Frontend/
-├── src/
-├── public/
-├── package.json
-├── vite.config.js
-└── index.html
-```
----
-
-# 📦 Local Development Setup
-
-## 1️⃣ Clone Repository
-
-```bash
-git clone https://github.com/your-username/learnvanta.git
-cd learnvanta
+```sh
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
 ```
 
-### 🖥️ Frontend Setup
-```bash
+The development server listens on port 8000. For admin access, run `python manage.py createsuperuser` in the activated environment, then sign in at [Django admin](http://localhost:8000/admin/).
+
+### React client
+
+In a second terminal, start at the repository root. Create `LearnVanta-Frontend/.env.local` with these settings for the local Django server.
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8000
+VITE_USE_MOCK=false
+```
+
+```sh
 cd LearnVanta-Frontend
-npm install
+npm ci
 npm run dev
 ```
 
-# Frontend runs at:
-```bash
-http://localhost:5173
-```
-# ⚙️ Backend Setup
-- Option 1 — Using Docker (Recommended)
-```bash
-cd Django-backend
-docker-compose up --build
-```
+Open the URL Vite prints. Restart the client after changing its environment variables.
 
-# Backend runs at:
-```bash
-http://localhost:8000
-```
-- Option 2 — Manual Setup
-- Create Virtual Environment
-```bash
-python -m venv venv
-```
+### Docker option for the backend
 
-# Windows
-```bash
-- -venv\Scripts\activate.ps1
-```
+The [development Compose file](Django-backend/docker-compose.yml) starts PostgreSQL, Django and Nginx. In the backend environment, set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` and use the same values in `DATABASE_URL` with host `db`. Run `docker compose up --build` from `Django-backend` instead of starting Django manually. Nginx exposes port 80, so set the client API base URL to `http://localhost`.
 
-# Linux / Mac
-```bash
-source venv/bin/activate
-```
-- Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-### 🗄️ Database Setup (PostgreSQL)
+## Checks and troubleshooting
 
-- Login to PostgreSQL:
-```bash
-psql -U postgres
-```
+- From the backend directory, run `python manage.py check` and `python manage.py test`.
+- If a database table is missing, inspect `python manage.py showmigrations` and apply pending migrations with `python manage.py migrate`.
+- From the frontend directory, run `npm run build` to check the production bundle.
 
-- Create database:
-
-### CREATE DATABASE edustream;
-
-- Exit:
-```bash
-\q
-```
-- 🔧 Configure Environment Variables
-
-# Copy the example file:
-```bash
-cp .env.example .env
-```
-Update .env:
-```bash
-SECRET_KEY=your-secret-key
-DEBUG=False
-DB_NAME=edustream
-DB_USER=your_db_user
-DB_PASSWORD=your_db_password
-DATABASE_URL=postgres://user:password@host:5432/dbname
-ALLOWED_HOSTS=your-backend.onrender.com
-FRONTEND_URL=https://your-project.vercel.app
-EMAIL_HOST_USER=your_email
-EMAIL_HOST_PASSWORD=your_email_password
-```
-
-### 🔄 Run Migrations
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-### 👤 Create Admin User
-```bash
-python manage.py createsuperuser
-```
-### ▶️ Start Backend Server
-```bash
-python manage.py runserver
-```
-
-### API runs at:
-
-- http://localhost:8000
-
-### 🔌 API Endpoints
-# Authentication
-- POST /api/v1/auth/login/
-- POST /api/v1/auth/register/
-- POST /api/v1/auth/logout/
-- GET  /api/v1/auth/profile/
-- PATCH /api/v1/auth/profile/
-- POST /api/v1/auth/verify-email/
-- POST /api/v1/auth/resend-verification/
-- POST /api/v1/auth/password-reset/
-- POST /api/v1/auth/password-reset/confirm/
-# 🛠 Admin Panel
-
-### Access Django admin panel:
-
-- http://localhost:8000/admin/
-
-- Login using the superuser credentials created earlier.
-
-## 🔗 Frontend Integration
-
-- Set frontend environment variables:
- 
- - VITE_API_BASE_URL=http://localhost:8000
- - VITE_USE_MOCK=false
-
-# Start backend server:
-```bash
-python manage.py runserver
-```
-- Then start frontend:
-```bash
-npm run dev
-```
-### 🔄 CI/CD Pipeline
-- Continuous Integration
-
-# GitHub Actions automatically runs:
-
- - Frontend linting
-
- - Frontend build checks
- 
- - Backend migrations check
-
- - Backend tests
-
-## Continuous Deployment
-
- - Frontend: Auto-deploys via Vercel GitHub integration
-
- - Backend: Auto-deploys via Render GitHub integration
-
- - No manual deployment required.
-
-## 🔐 Security & Best Practices
-
- - HTTPS enforced by Vercel and Render
-
- - Environment-based Django configuration
-
- - Secure secret key handling
-
- - Proper CORS configuration
-
- - Health check endpoint for uptime monitoring
-
-### 🚀 Production Deployment
-
- - Steps for production backend deployment:
-
- - Set DEBUG=False
-
- - Update ALLOWED_HOSTS
- 
- - Configure PostgreSQL production database
-
- - Configure email backend
-
- - Use Gunicorn as WSGI server
-
- - Use Nginx as reverse proxy
-
- - Configure SSL/TLS certificates
-
-## 🧪 Development Commands
-
- - Create migrations:
-```bash
-  python manage.py makemigrations
-```
- - Apply migrations:
-```bash
-  python manage.py migrate
-```
- - Run tests:
-```bash
-  python manage.py test
-```
- - Create a new Django app:
-```bash
-  python manage.py startapp app_name
-```  
-### 🧰 Troubleshooting
- - Database Connection Error
-
- - Make sure PostgreSQL is running and credentials are correct.
- 
-# Check PostgreSQL status (Windows):
-```bash
-pg_ctl status
-```
-- Start PostgreSQL:
-```bash
-pg_ctl start
-```
- - Migration Errors
-
- - Delete migration files (except __init__.py) and recreate:
-```bash
-python manage.py makemigrations
-python manage.py migrate
-Import Errors
-```
-
- - Ensure the virtual environment is activated:
-```bash
-pip install -r requirements.txt
-```
-### 🧭 Roadmap
-
- - ✅ Video progress tracking
-
- - ✅ Notes and playlists
-
- - 🔜 Practice questions
-
- - 🔜 PDF / formula sheets
-
- - 🔜 Recommendation engine
-
- - 🔜 Mobile-first UI improvements
-
-
-### 🙌 Acknowledgements
-
- - YouTube for embedded educational content
-
- - Open-source community
-
- - React ecosystem
-
- - Django ecosystem
-
+Lessons use embedded YouTube videos. The videos remain the work of their respective creators.
