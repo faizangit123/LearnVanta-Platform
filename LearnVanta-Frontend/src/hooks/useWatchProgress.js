@@ -39,34 +39,21 @@ export const useWatchProgress = (videoId) => {
   // ============================================
   // LOAD PROGRESS
   // ============================================
-  const loadProgress = useCallback(async () => {
-    // HARD GUARD
+  useEffect(() => {
+    let active = true;
+    lastUpdateRef.current = 0;
+    setIsLoading(true);
+    setProgress(normalizeProgress());
     if (!videoId || !isAuthenticated) {
-      setProgress({ currentTime: 0, duration: 0, percentage: 0 });
       setIsLoading(false);
       return;
     }
-
-    setIsLoading(true);
-    try {
-      const data = await videoService.getWatchProgress(videoId);
-      setProgress(normalizeProgress(data));
-    } catch (error) {
-      console.error("Failed to load watch progress:", error);
-      setProgress({ currentTime: 0, duration: 0, percentage: 0 });
-    } finally {
-      setIsLoading(false);
-    }
+    videoService.getWatchProgress(videoId)
+      .then(data => { if (active) setProgress(normalizeProgress(data)); })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
   }, [videoId, isAuthenticated]);
 
-  // Load on mount & when auth/video changes
-  useEffect(() => {
-    loadProgress();
-  }, [loadProgress]);
-
-  // ============================================
-  // THROTTLED UPDATE (every 5s)
-  // ============================================
   const updateProgress = useCallback(
     async (currentTime, duration) => {
       if (!videoId || !isAuthenticated) return;
@@ -92,31 +79,17 @@ export const useWatchProgress = (videoId) => {
   // ============================================
   // FORCE UPDATE (on exit/end)
   // ============================================
-  const forceUpdateProgress = useCallback(
-    async (currentTime, duration) => {
-      if (!videoId || !isAuthenticated) return;
+  const forceUpdateProgress = useCallback((currentTime, duration) => {
+    if (videoId && isAuthenticated) {
+      return videoService.updateWatchProgress(videoId, currentTime, duration, true)
+        .catch(error => console.error("Failed to save progress", error));
+    }
+  }, [videoId, isAuthenticated]);
 
-      try {
-        const updated = await videoService.updateWatchProgress(
-          videoId,
-          currentTime,
-          duration
-        );
-        setProgress(normalizeProgress(updated));
-      } catch (error) {
-        console.error("Failed to update watch progress:", error);
-      }
-    },
-    [videoId, isAuthenticated]
-  );
-
-  // ============================================
-  // PUBLIC API
-  // ============================================
   return {
     progress,
     isLoading,
-    loadProgress,
+
     updateProgress,
     forceUpdateProgress,
   };

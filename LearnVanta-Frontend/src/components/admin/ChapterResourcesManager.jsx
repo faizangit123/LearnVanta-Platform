@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { apiRequest } from "../../config/api.js";
 import {
   getAllResources,
@@ -80,15 +80,15 @@ const [classes, setClasses] = useState([]);
   const loadMeta = async () => {
     try {
       const [ch, sub, cls] = await Promise.all([
-        apiRequest("/content/chapters/all/"),
-        apiRequest("/content/subjects/all/"),
+        apiRequest("/content/chapters/"),
+        apiRequest("/content/subjects/"),
         apiRequest("/content/classes/")
       ]);
 
       setChapters(ch || []);
       setSubjects(sub || []);
       setClasses(cls || []);
-    } catch (e) {
+    } catch {
       setChapters([]);
       setSubjects([]);
       setClasses([]);
@@ -98,28 +98,30 @@ const [classes, setClasses] = useState([]);
   loadMeta();
 }, []);
 
-useEffect(() => {
-  loadResources();
-}, []);
+  const showNotification = useCallback((message, type = "success") => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 3000);
+  }, []);
 
-
-
-  const loadResources = async () => {
+  const loadResources = useCallback(async () => {
     setIsLoading(true);
     try {
       const allResources = await getAllResources();
       setResources(allResources);
-    } catch (error) {
+    } catch {
       showNotification("Failed to load resources", "error");
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [showNotification]);
 
-  const showNotification = (message, type = "success") => {
-    setNotification({ message, type });
-    setTimeout(() => setNotification(null), 3000);
-  };
+
+
+useEffect(() => {
+  loadResources();
+}, [loadResources]);
+
+
 
   const handleUploadSuccess = (resource) => {
     setResources(prev => {

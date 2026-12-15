@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { MainLayout } from "../components/layout";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -237,12 +237,77 @@ const AdminDashboard = () => {
   // Notification
   const [notification, setNotification] = useState(null);
 
+  const showNotification = useCallback((message, type = "success") => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 3000);
+  }, []);
+
+  const loadUsers = useCallback(async () => {
+    setUsersLoading(true);
+    try {
+      const allUsers = await getAllUsers();
+      setUsers(allUsers);
+    } catch (error) {
+      showNotification("Failed to load users: ", `${error}`);
+    } finally {
+      setUsersLoading(false);
+    }
+  }, [showNotification]);
+
+  const loadVideos = useCallback(async () => {
+    setVideosLoading(true);
+    try {
+      const allVideos = await getAllVideos();
+      setVideos(allVideos);
+    } catch (error) {
+      
+      showNotification("Failed to load videos", `${error}`);
+    } finally {
+      setVideosLoading(false);
+    }
+  }, [showNotification]);
+
+  const loadActivityLogs = useCallback(async () => {
+    setActivityLoading(true);
+    try {
+      const logs = await getRecentActivities(50);
+      setActivityLogs(safeArray(logs));
+    } catch (error) {
+      showNotification("Failed to load activity logs: ", `${error}`);
+    } finally {
+      setActivityLoading(false);
+    }
+  }, [showNotification]);
+  
+  const handleClearActivityLogs = async () => {
+  try {
+    await clearActivityLogs();   // backend / service call
+    setActivityLogs([]);         // THIS is the missing piece
+    showNotification("All activity logs cleared");
+  } catch (error) {
+    showNotification("Failed to clear logs: ", `${error}`);
+  }
+};
+  const loadPlaylists = useCallback(async () => {
+    setPlaylistsLoading(true);
+    try {
+      const allPlaylists = await getAllPlaylists();
+      setPlaylists(allPlaylists);
+    } catch (error) {
+      showNotification("Failed to load playlists: ", `${error}`);
+    } finally {
+      setPlaylistsLoading(false);
+    }
+  }, [showNotification]);
+
+
+
   // Load users when switching to users tab
   useEffect(() => {
-    if (activeTab === "users") {
+    if (activeTab === "users" || activeTab === "overview") {
       loadUsers();
     }
-  }, [activeTab]);
+  }, [activeTab, loadUsers]);
 
   useEffect(() => {
   apiRequest("/content/classes/")
@@ -259,84 +324,21 @@ const AdminDashboard = () => {
     if (activeTab === "videos" || activeTab === "overview") {
       loadVideos();
     }
-  }, [activeTab]);
+  }, [activeTab, loadVideos]);
 
   // Load activity logs when switching to activity tab
   useEffect(() => {
     if (activeTab === "activity" || activeTab === "overview") {
       loadActivityLogs();
     }
-  }, [activeTab]);
+  }, [activeTab, loadActivityLogs]);
 
   // Load playlists when switching to playlists tab
   useEffect(() => {
     if (activeTab === "playlists") {
       loadPlaylists();
     }
-  }, [activeTab]);
-
-  const loadUsers = async () => {
-    setUsersLoading(true);
-    try {
-      const allUsers = await getAllUsers();
-      setUsers(allUsers);
-    } catch (error) {
-      showNotification("Failed to load users: ", `${error}`);
-    } finally {
-      setUsersLoading(false);
-    }
-  };
-
-  const loadVideos = async () => {
-    setVideosLoading(true);
-    try {
-      const allVideos = await getAllVideos();
-      setVideos(allVideos);
-    } catch (error) {
-      
-      showNotification("Failed to load videos", `${error}`);
-    } finally {
-      setVideosLoading(false);
-    }
-  };
-
-  const loadActivityLogs = async () => {
-    setActivityLoading(true);
-    try {
-      const logs = await getRecentActivities(50);
-      setActivityLogs(safeArray(logs));
-    } catch (error) {
-      showNotification("Failed to load activity logs: ", `${error}`);
-    } finally {
-      setActivityLoading(false);
-    }
-  };
-  
-  const handleClearActivityLogs = async () => {
-  try {
-    await clearActivityLogs();   // backend / service call
-    setActivityLogs([]);         // THIS is the missing piece
-    showNotification("All activity logs cleared");
-  } catch (error) {
-    showNotification("Failed to clear logs: ", `${error}`);
-  }
-};
-  const loadPlaylists = async () => {
-    setPlaylistsLoading(true);
-    try {
-      const allPlaylists = await getAllPlaylists();
-      setPlaylists(allPlaylists);
-    } catch (error) {
-      showNotification("Failed to load playlists: ", `${error}`);
-    } finally {
-      setPlaylistsLoading(false);
-    }
-  };
-
-  const showNotification = (message, type = "success") => {
-    setNotification({ message, type });
-    setTimeout(() => setNotification(null), 3000);
-  };
+  }, [activeTab, loadPlaylists]);
 
   const handleRoleChange = async (userId, newRole) => {
     setRoleChangeLoading(userId);
@@ -608,10 +610,10 @@ const AdminDashboard = () => {
   };
 
   const statsCards = [
-    { label: "Total Users", value: users.length || "—", icon: <UsersIcon />, color: "primary", change: "Live data" },
-    { label: "Total Videos", value: adminStats.totalVideos, icon: <VideoIcon />, color: "accent", change: "+5" },
-    { label: "Total Views", value: formatNumber(adminStats.totalViews), icon: <EyeIcon />, color: "success", change: "+18%" },
-    { label: "Active Classes", value: adminStats.totalClasses, icon: <BookIcon />, color: "warning", change: "0" },
+    { label: "Total Users", value: users.length || "—", icon: <UsersIcon />, color: "primary" },
+    { label: "Total Videos", value: adminStats.totalVideos, icon: <VideoIcon />, color: "accent" },
+    { label: "Total Views", value: formatNumber(adminStats.totalViews), icon: <EyeIcon />, color: "success" },
+    { label: "Active Classes", value: adminStats.totalClasses, icon: <BookIcon />, color: "warning" },
   ];
 
   if (!isLoading && !isAdmin) {
@@ -655,9 +657,6 @@ const AdminDashboard = () => {
                 <div className="stat-content">
                   <p className="stat-label">{stat.label}</p>
                   <h3 className="stat-value">{stat.value}</h3>
-                  <span className={`stat-change ${stat.change.startsWith("+") ? "positive" : ""}`}>
-                    {stat.change} this month
-                  </span>
                 </div>
               </div>
             ))}
@@ -1110,7 +1109,7 @@ const AdminDashboard = () => {
                                 <select
                                   value={user.role}
                                   onChange={(e) => handleRoleChange(user.id, e.target.value)}
-                                  disabled={roleChangeLoading === user.id || user.id === "admin_001"}
+                                  disabled={roleChangeLoading === user.id || (!currentUser.is_superuser || user.is_superuser || currentUser.id === user.id)}
                                   className="role-select"
                                   style={{
                                     padding: "0.35rem 0.5rem",
@@ -1120,8 +1119,8 @@ const AdminDashboard = () => {
                                     color: "hsl(var(--foreground))",
                                     fontSize: "0.75rem",
                                     fontWeight: 500,
-                                    cursor: user.id === "admin_001" ? "not-allowed" : "pointer",
-                                    opacity: user.id === "admin_001" ? 0.6 : 1,
+                                    cursor: (!currentUser.is_superuser || user.is_superuser || currentUser.id === user.id) ? "not-allowed" : "pointer",
+                                    opacity: (!currentUser.is_superuser || user.is_superuser || currentUser.id === user.id) ? 0.6 : 1,
                                   }}
                                 >
                                   <option value="user">User</option>
@@ -1138,7 +1137,7 @@ const AdminDashboard = () => {
                             <td>{formatDate(user.created_at)}</td>
                             <td>
                               <div className="table-actions">
-                                {user.id === "admin_001" ? (
+                                {(!currentUser.is_superuser || user.is_superuser || currentUser.id === user.id) ? (
                                   <span style={{ fontSize: "0.75rem", color: "hsl(var(--foreground-secondary))" }}>Primary Admin</span>
                                 ) : deleteConfirm === user.id ? (
                                   <div style={{ display: "flex", gap: "0.25rem", alignItems: "center" }}>

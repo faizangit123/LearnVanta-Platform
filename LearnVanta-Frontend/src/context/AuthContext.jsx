@@ -75,18 +75,19 @@ export const AuthProvider = ({ children }) => {
         setUser(normalizedUser);
         localStorage.setItem("edustream_user",JSON.stringify(normalizedUser));
       } catch (e) {
-        console.error("Auth init error:", e);
-
-        // Hard reset on any auth failure
-        setUser(null);
-        clearAllTokens();
-        localStorage.removeItem("edustream_user");
+        if (e.status === 401) expire();
       } finally {
         setIsLoading(false);
       }
     };
 
+    const expire = () => {
+      setUser(null);
+      localStorage.removeItem("edustream_user");
+    };
+    window.addEventListener("learnvanta:expired", expire);
     initAuth();
+    return () => window.removeEventListener("learnvanta:expired", expire);
   }, []);
 
   // ============================================
@@ -105,13 +106,9 @@ export const AuthProvider = ({ children }) => {
   const signup = useCallback(async (name, email, password) => {
     const userData = await registerUser(name, email, password);
 
-    if (!userData.verificationPending) {
-      setUser(userData);
-      localStorage.setItem("edustream_user", JSON.stringify(userData));
-    }
-
+    if (!userData.verificationPending) return login(email, password);
     return userData;
-  }, []);
+  }, [login]);
 
   // ============================================
   // LOGOUT
@@ -155,7 +152,7 @@ export const AuthProvider = ({ children }) => {
   // ============================================
   // PREVENT WHITE SCREEN
   // ============================================
-  if (isLoading) return null;
+  if (isLoading) return <p role="status" className="loading-screen">Opening your study space…</p>;
 
   return (
     <AuthContext.Provider value={value}>

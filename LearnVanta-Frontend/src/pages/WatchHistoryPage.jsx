@@ -501,7 +501,7 @@ const WatchHistoryPage = () => {
   const groupedHistory = useMemo(() => groupHistoryByTime(history), [history]);
   const activeGroups = useMemo(() => {
     return Object.entries(groupedHistory)
-      .filter(([_, items]) => items.length > 0)
+      .filter(([, items]) => items.length > 0)
       .map(([key, items]) => ({ key, items }));
   }, [groupedHistory]);
 

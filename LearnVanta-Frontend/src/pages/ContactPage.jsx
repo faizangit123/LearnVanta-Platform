@@ -39,27 +39,17 @@ const contactInfo = [
   {
     icon: <MailIcon />,
     title: "Email",
-    value: "support@edustream.com",
-    link: "mailto:support@edustream.com",
+    value: "faizanrock705@gmail.com",
+    link: "mailto:faizanrock705@gmail.com",
   },
-  {
-    icon: <PhoneIcon />,
-    title: "Phone",
-    value: "+91 98765 43210",
-    link: "tel:+919876543210",
-  },
+
   {
     icon: <MapPinIcon />,
     title: "Address",
-    value: "123 Education Lane, New Delhi, India",
+    value: "New Delhi, India",
     link: null,
   },
-  {
-    icon: <ClockIcon />,
-    title: "Working Hours",
-    value: "Mon - Sat: 9:00 AM - 6:00 PM",
-    link: null,
-  },
+
 ];
 
 const ContactPage = () => {
@@ -80,12 +70,11 @@ const ContactPage = () => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
+    const body = formData.message + "\n\n" + formData.name + " <" + formData.email + ">";
+    window.location.href = "mailto:faizanrock705@gmail.com?subject=" + encodeURIComponent(formData.subject)
+      + "&body=" + encodeURIComponent(body);
     setIsSubmitting(false);
     setSubmitted(true);
-    setFormData({ name: "", email: "", subject: "", message: "" });
   };
 
   return (
@@ -114,13 +103,13 @@ const ContactPage = () => {
                 {submitted ? (
                   <div className="form-success">
                     <div className="success-icon">✓</div>
-                    <h3>Message Sent!</h3>
-                    <p>Thank you for reaching out. We'll get back to you within 24 hours.</p>
+                    <h3>Finish in your email app</h3>
+                    <p>Send the draft from your email app. If it did not open, email faizanrock705@gmail.com directly.</p>
                     <button 
                       className="btn btn-primary btn-md"
                       onClick={() => setSubmitted(false)}
                     >
-                      Send Another Message
+                      Back to draft
                     </button>
                   </div>
                 ) : (
@@ -189,7 +178,7 @@ const ContactPage = () => {
                       ) : (
                         <>
                           <SendIcon />
-                          Send Message
+                          Open email draft
                         </>
                       )}
                     </button>

@@ -1,3 +1,6 @@
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.permissions import IsAdminUser
 from rest_framework import status, generics
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -28,8 +31,10 @@ def login_view(request):
     serializer = LoginSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
+    email = serializer.validated_data['email']
+    account = User.objects.filter(email__iexact=email).first()
     user = authenticate(
-        username=serializer.validated_data['email'],
+        username=account.email if account else email,
         password=serializer.validated_data['password']
     )
 
@@ -53,7 +58,7 @@ def login_view(request):
 
     return Response({
         "token": token.key,
-        "user": UserSerializer(user).data
+        "user": UserSerializer(user, context={"request": request}).data
     })
 
 
@@ -63,6 +68,7 @@ def login_view(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@transaction.atomic
 def register_view(request):
     serializer = RegisterSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -101,7 +107,7 @@ def register_view(request):
     )
 
     return Response({
-        'user': UserSerializer(user).data,
+        'user': UserSerializer(user, context={"request": request}).data,
         'message': message,
     }, status=status.HTTP_201_CREATED)
 
@@ -133,11 +139,12 @@ def verify_email_view(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@transaction.atomic
 def resend_verification_view(request):
     email = request.data.get('email')
 
     try:
-        user = User.objects.get(email=email)
+        user = User.objects.get(email__iexact=email)
     except User.DoesNotExist:
         return Response({'detail': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -178,7 +185,7 @@ def password_reset_view(request):
     serializer.is_valid(raise_exception=True)
 
     try:
-        user = User.objects.get(email=serializer.validated_data['email'])
+        user = User.objects.get(email__iexact=serializer.validated_data['email'])
     except User.DoesNotExist:
         return Response({'message': 'If the email exists, a reset link has been sent'})
 
@@ -205,12 +212,13 @@ def password_reset_view(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@transaction.atomic
 def password_reset_confirm_view(request):
     serializer = PasswordResetConfirmSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
     try:
-        reset_token = PasswordResetToken.objects.get(
+        reset_token = PasswordResetToken.objects.select_for_update().get(
             token=serializer.validated_data['token'],
             used=False
         )
@@ -224,8 +232,8 @@ def password_reset_confirm_view(request):
     user.set_password(serializer.validated_data['password'])
     user.save()
 
-    reset_token.used = True
-    reset_token.save()
+    PasswordResetToken.objects.filter(user=user, used=False).update(used=True)
+    Token.objects.filter(user=user).delete()
 
     return Response({'success': True})
 
@@ -268,4 +276,33 @@ class ProfileView(generics.RetrieveUpdateAPIView):
             details={'user_id': str(request.user.id), 'user_email': request.user.email}
         )
 
-        return Response(UserSerializer(request.user).data)
+        return Response(UserSerializer(request.user, context={"request": request}).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def admin_users(request):
+    return Response(UserSerializer(User.objects.order_by("-created_at"), many=True).data)
+
+
+@api_view(["PATCH", "DELETE"])
+@permission_classes([IsAdminUser])
+@transaction.atomic
+def manage_user(request, user_id):
+    if not request.user.is_superuser or request.user.pk == user_id:
+        return Response({"detail": "Only a superuser can manage other accounts."}, status=403)
+    user = get_object_or_404(User.objects.select_for_update(), pk=user_id)
+    if user.is_superuser:
+        return Response({"detail": "Superuser accounts are protected."}, status=403)
+    if request.method == "DELETE":
+        user.delete()
+        return Response(status=204)
+    role = request.data.get("role")
+    if role not in UserRole.RoleChoices.values:
+        return Response({"detail": "Choose admin or user."}, status=400)
+    user.roles.exclude(role=role).delete()
+    user.roles.update_or_create(role=role, defaults={"granted_by": request.user})
+    user.is_staff = role == UserRole.RoleChoices.ADMIN
+    user.save(update_fields=["is_staff"])
+    Token.objects.filter(user=user).delete()
+    return Response(UserSerializer(user, context={"request": request}).data)

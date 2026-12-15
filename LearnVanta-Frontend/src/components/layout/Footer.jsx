@@ -214,7 +214,7 @@ const Footer = () => {
                 <span style={{
                 fontSize: '1.25rem',
                 fontWeight: 700
-              }}>EduStream</span>
+              }}>LearnVanta</span>
               </Link>
               <p style={styles.brandText}>
                 Empowering students with quality education through engaging video lessons, 
@@ -249,16 +249,10 @@ const Footer = () => {
                 <span style={styles.contactIcon}><MailIcon /></span>
                 <div>
                   <p style={styles.contactLabel}>Email us at</p>
-                  <a href="mailto:support@edustream.com" style={styles.contactValue} className="contact-link">support@edustream.com</a>
+                  <a href="mailto:faizanrock705@gmail.com" style={styles.contactValue} className="contact-link">faizanrock705@gmail.com</a>
                 </div>
               </div>
-              <div style={styles.contactItem}>
-                <span style={styles.contactIcon}><PhoneIcon /></span>
-                <div>
-                  <p style={styles.contactLabel}>Call us at</p>
-                  <a href="tel:+919876543210" style={styles.contactValue} className="contact-link">+91 98765 43210</a>
-                </div>
-              </div>
+
               <div style={styles.contactItem}>
                 <span style={styles.contactIcon}><MapPinIcon /></span>
                 <div>
@@ -269,21 +263,14 @@ const Footer = () => {
             </div>
           </div>
 
-          <div style={styles.newsletter}>
-            <h3 style={styles.newsletterTitle}>Subscribe to our Newsletter</h3>
-            <p style={styles.newsletterText}>Get updates on new videos, notes, and study tips delivered to your inbox.</p>
-            <form style={styles.newsletterForm} onSubmit={e => e.preventDefault()}>
-              <input type="email" placeholder="Enter your email" style={styles.input} className="newsletter-input" />
-              <button type="submit" className="btn btn-primary btn-md btn-rounded">Subscribe</button>
-            </form>
-          </div>
+
         </div>
       </div>
 
       <div style={styles.bottom}>
         <div style={styles.container}>
           <div style={styles.bottomContent}>
-            <p style={styles.copyright}>© {currentYear} LearVanta. All rights reserved.</p>
+            <p style={styles.copyright}>© {currentYear} LearnVanta. All rights reserved.</p>
             
           </div>
         </div>

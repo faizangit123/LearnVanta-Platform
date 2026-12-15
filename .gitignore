@@ -118,3 +118,7 @@ coverage/
 # Static assets 
 # =========================================================
 static/
+
+# Playwright
+test-results/
+playwright-report/

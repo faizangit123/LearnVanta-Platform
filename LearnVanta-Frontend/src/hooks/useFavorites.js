@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const normalizeFavorites = (data = []) => {
   return data.map(item => ({
+    ...item,
     videoId: item.video_id || item.videoId,
     title: item.title,
     thumbnail: item.thumbnail,

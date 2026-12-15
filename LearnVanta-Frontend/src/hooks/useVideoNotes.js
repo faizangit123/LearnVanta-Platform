@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { API_CONFIG, API_ENDPOINTS, apiRequest } from "../config/api.js";
+import { API_CONFIG, apiRequest } from "../config/api.js";
 import { useAuth } from "../context/AuthContext.jsx"; // 
 
 const STORAGE_KEY = "edustream_video_notes";
@@ -120,7 +120,7 @@ export const useVideoNotes = (videoId) => {
         method: "POST",
         body: JSON.stringify({
           content,
-          timestamp,
+          timestamp: timestamp == null ? null : Math.floor(timestamp),
         }),
           }
         );
@@ -201,7 +201,7 @@ export const useVideoNotes = (videoId) => {
     if (!API_CONFIG.useMock) {
       await apiRequest(NOTES_ENDPOINTS.update(noteId), {
         method: "PATCH",
-        body: JSON.stringify({ is_pinned: !note.isPinned }),
+        body: JSON.stringify({ isPinned: !note.isPinned }),
       });
     }
 
@@ -223,7 +223,7 @@ export const useVideoNotes = (videoId) => {
     if (!API_CONFIG.useMock) {
       await apiRequest(NOTES_ENDPOINTS.update(noteId), {
         method: "PATCH",
-        body: JSON.stringify({ is_archived: !note.isArchived }),
+        body: JSON.stringify({ isArchived: !note.isArchived }),
       });
     }
 

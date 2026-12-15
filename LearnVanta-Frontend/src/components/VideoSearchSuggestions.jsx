@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiRequest } from "../config/api.js";
 
 // Icons
@@ -61,7 +61,7 @@ const [chapterSuggestions, setChapterSuggestions] = useState([]);
 const [trendingVideos, setTrendingVideos] = useState([]);
   const inputRef = useRef(null);
   const dropdownRef = useRef(null);
-  const navigate = useNavigate();
+
 
   useEffect(() => {
   if (!value || value.length < 2) {

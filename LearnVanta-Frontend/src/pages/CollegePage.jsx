@@ -114,7 +114,7 @@ const getSubjectIcon = (iconName) => {
 };
 
 const CollegePage = () => {
-  const [collegeSubjects, setCollegeSubjects] = useState([]);
+  const [collegeSubjects, setCollegeSubjects] = useState(null);
 
 useEffect(() => {
   apiRequest("/content/subjects/college/")
@@ -122,6 +122,16 @@ useEffect(() => {
     .catch(() => setCollegeSubjects([]));
 }, []);
 
+  if (!collegeSubjects) return <MainLayout><p className="loading-screen" role="status">Loading subjects…</p></MainLayout>;
+  if (collegeSubjects.length === 0) return (
+    <MainLayout>
+      <section className="static-hero">
+        <h1>College mathematics</h1>
+        <p>There are no college courses in this catalog yet. Review sets, functions and integration in the school library.</p>
+        <Link to="/videos" className="btn btn-primary btn-lg">Browse available lessons</Link>
+      </section>
+    </MainLayout>
+  );
   const totalVideos = collegeSubjects.reduce((acc, s) => acc + s.videoCount, 0);
   const totalChapters = collegeSubjects.reduce((acc, s) => acc + s.chapterCount, 0);
 
@@ -175,10 +185,7 @@ useEffect(() => {
                 <div className="college-stat-value">{totalVideos}+</div>
                 <div className="college-stat-label">Videos</div>
               </div>
-              <div className="college-stat">
-                <div className="college-stat-value">3.5K+</div>
-                <div className="college-stat-label">Students</div>
-              </div>
+
             </div>
 
             <div className="college-hero-actions">
@@ -269,7 +276,7 @@ useEffect(() => {
         <div className="container">
           <div className="college-why-content">
             <div className="college-why-text">
-              <h2 className="h2">Why Choose EduStream for College Math?</h2>
+              <h2 className="h2">Why Choose LearnVanta for College Math?</h2>
               <ul className="college-why-list">
                 <li>
                   <span className="check-icon">✓</span>
@@ -301,8 +308,8 @@ useEffect(() => {
                 <div className="college-visual-icon">
                   <UsersIcon />
                 </div>
-                <div className="college-visual-number">3,500+</div>
-                <div className="college-visual-label">Active Students</div>
+                <div className="college-visual-number">{totalVideos}</div>
+                <div className="college-visual-label">Video lessons</div>
               </div>
             </div>
           </div>

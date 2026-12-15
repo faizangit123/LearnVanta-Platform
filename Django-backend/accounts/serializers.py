@@ -39,18 +39,17 @@ class UserSerializer(serializers.ModelSerializer):
             'email_verified',
             'avatar',
             'role',
-            'is_admin',
+            'is_admin', 'is_superuser',
             'created_at'
         ]
-        read_only_fields = ['id', 'email_verified', 'created_at']
+        read_only_fields = ['id', 'email_verified', 'created_at', 'is_superuser']
 
     def get_role(self, obj):
         """
         Gets role from UserRole table.
         If not found, defaults to 'user'.
         """
-        role = UserRole.objects.filter(user=obj).first()
-        return role.role if role else 'user'
+        return "admin" if obj.is_admin else "user"
 
     def get_is_admin(self, obj):
         """
@@ -74,7 +73,13 @@ class RegisterSerializer(serializers.ModelSerializer):
     )
 
     # Frontend sends "name"
-    name = serializers.CharField(required=True)
+    name = serializers.CharField(required=True, max_length=150)
+    email = serializers.EmailField(max_length=150)
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError('That email address is already registered.')
+        return value.lower()
 
     class Meta:
         model = User
@@ -143,6 +148,11 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['name', 'avatar', 'current_password', 'new_password']
+
+    def validate_avatar(self, image):
+        if image and (image.size > 2 * 1024 * 1024 or image.content_type not in ["image/png", "image/jpeg", "image/webp"]):
+            raise serializers.ValidationError("Use a PNG, JPEG or WebP image up to 2 MB.")
+        return image
 
     def validate(self, attrs):
         """

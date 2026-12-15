@@ -45,15 +45,7 @@ const ProfileAvatar = ({ user, onAvatarChange, isUploading }) => {
       return;
     }
 
-    // Convert to base64
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result;
-      if (base64) {
-        onAvatarChange(base64);
-      }
-    };
-    reader.readAsDataURL(file);
+    onAvatarChange(file);
   };
 
   const handleDragOver = (e) => {

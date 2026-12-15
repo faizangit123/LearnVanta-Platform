@@ -3,6 +3,7 @@ Django settings for edustream backend
 """
 
 from pathlib import Path
+from django.core.management.utils import get_random_secret_key
 import os
 import dj_database_url
 
@@ -23,20 +24,14 @@ except ImportError:
 # --------------------------------------------------
 SECRET_KEY = os.environ.get(
     "SECRET_KEY",
-    "django-insecure-change-this-in-production"
+    get_random_secret_key()
 )
 
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = [
-    "learnvanta-platform.onrender.com",
-    "learn-vanta-platform.vercel.app",
-    "localhost",
-    "127.0.0.1",
-]
-
-if not ALLOWED_HOSTS or ALLOWED_HOSTS == [""]:
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = [host.strip() for host in os.getenv(
+    "ALLOWED_HOSTS", "learnvanta-platform.onrender.com,localhost,127.0.0.1"
+).split(",") if host.strip()]
 
 # --------------------------------------------------
 # Applications
@@ -87,8 +82,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# ✅ Fixed module path
-HANDLER404 = "edustream_backend.urls.api_not_found"
 
 # --------------------------------------------------
 # URLs / WSGI
@@ -133,10 +126,7 @@ else:
             "default": dj_database_url.parse(
                 DATABASE_URL,
                 conn_max_age=600,
-                ssl_require=(
-                    DATABASE_URL.startswith("postgres://")
-                    and "render.com" in DATABASE_URL
-                ),
+                ssl_require="render.com" in DATABASE_URL,
             )
         }
     else:
@@ -184,39 +174,19 @@ REST_FRAMEWORK = {
 # --------------------------------------------------
 # Frontend URL
 # --------------------------------------------------
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173" if DEBUG else "https://learn-vanta-platform.vercel.app").rstrip("/")
 
 # --------------------------------------------------
 # CORS
 # --------------------------------------------------
-CORS_ALLOW_ALL_ORIGINS = True
-CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = list({
+    FRONTEND_URL, "https://learn-vanta-platform.vercel.app",
+    *[origin.strip().rstrip("/") for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if origin.strip()],
+})
+if DEBUG:
+    CORS_ALLOWED_ORIGINS += ["http://localhost:5173", "http://127.0.0.1:5173"]
 
-CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^https://.*\.vercel\.app$",
-    r"^http://localhost:5173$",
-    r"^http://localhost:3000$",
-]
-
-CSRF_TRUSTED_ORIGINS = [
-    "https://*.vercel.app",
-    "https://learnvanta-platform.onrender.com",
-]
-
-from corsheaders.defaults import default_headers
-
-CORS_ALLOW_HEADERS = list(default_headers) + [
-    "authorization",
-]
-
-CORS_ALLOW_METHODS = [
-    "DELETE",
-    "GET",
-    "OPTIONS",
-    "PATCH",
-    "POST",
-    "PUT",
-]
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
@@ -233,7 +203,10 @@ USE_TZ = True
 # --------------------------------------------------
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -253,7 +226,10 @@ else:
     EMAIL_BACKEND = "sendgrid_backend.SendgridBackend"
     SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY")
 
-DEFAULT_FROM_EMAIL = "faizanrock705@gmail.com"
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", EMAIL_BACKEND)
+EMAIL_TIMEOUT = 10
+SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY", "")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "faizanrock705@gmail.com")
 
 # --------------------------------------------------
 # Local overrides (optional)

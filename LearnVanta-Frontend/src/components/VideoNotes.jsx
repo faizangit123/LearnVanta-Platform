@@ -120,7 +120,77 @@ const renderMarkdown = (text) => {
   return rendered;
 };
 
-const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) => {
+  // Insert formatting at cursor
+  const insertFormatting = (format, textareaRefToUse, content, setContent) => {
+    const textarea = textareaRefToUse.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = content.substring(start, end);
+
+    let insertText = '';
+    let cursorOffset = 0;
+
+    switch (format) {
+      case 'bold':
+        insertText = `**${selectedText || 'text'}**`;
+        cursorOffset = selectedText ? insertText.length : 2;
+        break;
+      case 'code':
+        insertText = `\`${selectedText || 'code'}\``;
+        cursorOffset = selectedText ? insertText.length : 1;
+        break;
+      case 'checklist':
+        insertText = `\n- [ ] ${selectedText || 'task'}`;
+        cursorOffset = insertText.length;
+        break;
+      default:
+        return;
+    }
+
+    const newContent = content.substring(0, start) + insertText + content.substring(end);
+    setContent(newContent);
+
+    // Restore cursor position
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start + cursorOffset, start + cursorOffset);
+    }, 0);
+  };
+
+  const EditorToolbar = ({ textareaRefToUse, content, setContent }) => (
+    <div className="note-editor-toolbar">
+      <button
+        type="button"
+        className="toolbar-btn"
+        onClick={() => insertFormatting('bold', textareaRefToUse, content, setContent)}
+        title="Bold (Cmd+B)"
+      >
+        <BoldIcon />
+      </button>
+      <button
+        type="button"
+        className="toolbar-btn"
+        onClick={() => insertFormatting('code', textareaRefToUse, content, setContent)}
+        title="Code"
+      >
+        <CodeIcon />
+      </button>
+      <button
+        type="button"
+        className="toolbar-btn"
+        onClick={() => insertFormatting('checklist', textareaRefToUse, content, setContent)}
+        title="Checklist"
+      >
+        <ChecklistIcon />
+      </button>
+      <div className="toolbar-spacer" />
+      <span className="toolbar-shortcut">⌘/Ctrl + S to save</span>
+    </div>
+  );
+
+const VideoNotes = ({ videoId, currentTime = null, onSeekToTime }) => {
   const { isAuthenticated } = useAuth();
   const { showLoginPrompt } = useAuthPrompt();
   const { notes, isLoading, addNote, updateNote, deleteNote } = useVideoNotes(videoId);
@@ -131,6 +201,10 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
   const [includeTimestamp, setIncludeTimestamp] = useState(true);
   const textareaRef = useRef(null);
   const editTextareaRef = useRef(null);
+
+  useEffect(() => {
+    if (isAddingNote) textareaRef.current?.focus();
+  }, [isAddingNote]);
 
   // If user is not authenticated, show login prompt UI
   if (!isAuthenticated) {
@@ -183,12 +257,7 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
     );
   }
 
-  // Focus textarea when adding note
-  useEffect(() => {
-    if (isAddingNote && textareaRef.current) {
-      textareaRef.current.focus();
-    }
-  }, [isAddingNote]);
+
 
   // Keyboard shortcut handler
   const handleKeyDown = (e, isEditing = false) => {
@@ -212,48 +281,10 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
     }
   };
 
-  // Insert formatting at cursor
-  const insertFormatting = (format, textareaRefToUse, content, setContent) => {
-    const textarea = textareaRefToUse.current;
-    if (!textarea) return;
-
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selectedText = content.substring(start, end);
-    
-    let insertText = '';
-    let cursorOffset = 0;
-
-    switch (format) {
-      case 'bold':
-        insertText = `**${selectedText || 'text'}**`;
-        cursorOffset = selectedText ? insertText.length : 2;
-        break;
-      case 'code':
-        insertText = `\`${selectedText || 'code'}\``;
-        cursorOffset = selectedText ? insertText.length : 1;
-        break;
-      case 'checklist':
-        insertText = `\n- [ ] ${selectedText || 'task'}`;
-        cursorOffset = insertText.length;
-        break;
-      default:
-        return;
-    }
-
-    const newContent = content.substring(0, start) + insertText + content.substring(end);
-    setContent(newContent);
-
-    // Restore cursor position
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + cursorOffset, start + cursorOffset);
-    }, 0);
-  };
-
-  const handleAddNote = () => {
+  const handleAddNote = async () => {
     if (newNoteContent.trim()) {
-      addNote(newNoteContent.trim(), includeTimestamp && currentTime !== null ? currentTime : null);
+      try { await addNote(newNoteContent.trim(), includeTimestamp ? currentTime : null); }
+      catch (error) { window.alert(error.message); return; }
       setNewNoteContent("");
       setIsAddingNote(false);
     }
@@ -264,9 +295,10 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
     setEditContent(note.content);
   };
 
-  const handleSaveEdit = (noteId) => {
+  const handleSaveEdit = async (noteId) => {
     if (editContent.trim()) {
-      updateNote(noteId, editContent.trim());
+      try { await updateNote(noteId, editContent.trim()); }
+      catch (error) { window.alert(error.message); return; }
     }
     setEditingNoteId(null);
     setEditContent("");
@@ -284,37 +316,6 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
   };
 
   // Toolbar component
-  const EditorToolbar = ({ textareaRefToUse, content, setContent, onSave }) => (
-    <div className="note-editor-toolbar">
-      <button 
-        type="button"
-        className="toolbar-btn" 
-        onClick={() => insertFormatting('bold', textareaRefToUse, content, setContent)}
-        title="Bold (Cmd+B)"
-      >
-        <BoldIcon />
-      </button>
-      <button 
-        type="button"
-        className="toolbar-btn"
-        onClick={() => insertFormatting('code', textareaRefToUse, content, setContent)}
-        title="Code"
-      >
-        <CodeIcon />
-      </button>
-      <button 
-        type="button"
-        className="toolbar-btn"
-        onClick={() => insertFormatting('checklist', textareaRefToUse, content, setContent)}
-        title="Checklist"
-      >
-        <ChecklistIcon />
-      </button>
-      <div className="toolbar-spacer" />
-      <span className="toolbar-shortcut">⌘/Ctrl + S to save</span>
-    </div>
-  );
-
   if (isLoading) {
     return (
       <div className="video-notes-section">

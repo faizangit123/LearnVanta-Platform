@@ -41,8 +41,8 @@ export default defineConfig([
       // Allow empty blocks (common in try/catch)
       'no-empty': 'warn',
 
-      // Reduce hook order strictness
-      'react-hooks/rules-of-hooks': 'warn',
+      // Enforce hook order in every render
+      'react-hooks/rules-of-hooks': 'error',
     },
   },
 ])

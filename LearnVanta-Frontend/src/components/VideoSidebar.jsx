@@ -330,7 +330,7 @@ const VideoSidebar = ({
           <div style={styles.playlistVideos}>
             {playlistVideos.map((video, index) => {
               const isActive = video.id === currentVideo?.id;
-              const badge = getVideoTypeBadge(video.videoType);
+
               return (
                 <Link
                   key={video.id}

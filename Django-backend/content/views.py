@@ -1,3 +1,4 @@
+from uuid import uuid4
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
@@ -27,14 +28,9 @@ def all_videos(request):
     q = request.query_params.get("search", "").strip()
     ordering = request.query_params.get("ordering", "-published_at")
 
-    videos = (Video.objects.filter(is_active=True).select_related(
-        "chapter",
-        "chapter__subject",
-        "chapter__subject__class_ref",
-            )
-              )
-
-
+    videos = Video.objects.filter(is_active=True).select_related("chapter__subject__class_ref")
+    if request.query_params.get("subject"):
+        videos = videos.filter(chapter__subject_id=request.query_params["subject"])
     if q:
         videos = videos.filter(
             Q(title__icontains=q) |
@@ -68,6 +64,34 @@ def class_detail(request, class_id):
     return Response(ClassSerializer(cls).data)
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
+def subject_detail(request, subject_id):
+    subject = get_object_or_404(Subject, pk=subject_id, is_active=True)
+    return Response({**SubjectSerializer(subject).data, "class_ref": ClassSerializer(subject.class_ref).data})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def chapters_list(request):
+    chapters = Chapter.objects.filter(is_active=True).select_related("subject")
+    if request.query_params.get("subject"):
+        chapters = chapters.filter(subject_id=request.query_params["subject"])
+    return Response(ChapterSerializer(chapters, many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def chapter_detail(request, chapter_id):
+    chapter = get_object_or_404(Chapter, pk=chapter_id, is_active=True)
+    subject = chapter.subject
+    return Response({
+        **ChapterSerializer(chapter).data,
+        "subject": {**SubjectSerializer(subject).data, "class_ref": ClassSerializer(subject.class_ref).data},
+    })
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
 def subjects_list(request):
     """
     Return all active subjects (admin + dashboard use)
@@ -142,7 +166,7 @@ def admin_videos_list(request):
 def create_video(request):
     serializer = VideoCreateSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    video = serializer.save()
+    video = serializer.save(id=uuid4().hex)
     return Response(VideoSerializer(video).data, status=201)
 
 
@@ -169,8 +193,10 @@ def delete_video(request, video_id):
 def bulk_update_videos(request):
     ids = request.data.get("video_ids", [])
     updates = request.data.get("updates", {})
-    Video.objects.filter(id__in=ids).update(**updates)
-    return Response({"updatedCount": len(ids)})
+    if not isinstance(ids, list) or not isinstance(updates, dict) or not isinstance(updates.get("is_trending"), bool):
+        return Response({"detail": "Provide video IDs and a trending flag."}, status=400)
+    count = Video.objects.filter(id__in=ids).update(is_trending=updates["is_trending"])
+    return Response({"updatedCount": count})
 
 
 @api_view(['POST'])
@@ -197,7 +223,7 @@ def playlists_list(request):
 def create_playlist(request):
     serializer = PlaylistSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    playlist = serializer.save()
+    playlist = serializer.save(id=uuid4().hex)
     return Response(PlaylistSerializer(playlist).data, status=201)
 
 
@@ -217,6 +243,3 @@ def delete_playlist(request, playlist_id):
     playlist = get_object_or_404(Playlist, id=playlist_id)
     playlist.delete()
     return Response({"success": True})
-
-
-

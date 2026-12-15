@@ -132,7 +132,7 @@ const Header = () => {
     menuName: { fontWeight: 600, color: 'hsl(var(--foreground))' },
     menuEmail: { fontSize: '0.75rem', color: 'hsl(var(--foreground-secondary))' },
     logoutItem: { display: 'flex', alignItems: 'center', gap: '0.5rem', width: '100%', padding: '0.75rem 1rem', fontSize: '0.875rem', color: 'hsl(var(--destructive))', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' },
-    menuToggle: { display: 'none', width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--foreground))' },
+    menuToggle: { display: 'flex', width: '2.5rem', height: '2.5rem', borderRadius: '0.5rem', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--foreground))' },
     mobileMenu: { position: 'fixed', top: '4rem', left: 0, right: 0, bottom: 0, backgroundColor: 'hsl(var(--card))', borderTop: '1px solid hsl(var(--border))', overflowY: 'auto', zIndex: 40 },
     mobileContent: { padding: '1rem' },
     mobileSearch: { marginBottom: '1.5rem' },
@@ -150,7 +150,7 @@ const Header = () => {
           <div style={styles.content}>
             <Link to="/" style={styles.logo}>
               <div style={styles.logoIcon}><GraduationCapIcon /></div>
-              <span style={styles.logoText}>LearVanta</span>
+              <span style={styles.logoText}>LearnVanta</span>
             </Link>
 
             <nav style={{ ...styles.nav, display: 'none' }} className="nav-desktop">
@@ -239,7 +239,7 @@ const Header = () => {
                 )}
               </div>
 
-              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} style={styles.menuToggle} aria-label="Toggle menu" className="menu-toggle">
+              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} style={styles.menuToggle} aria-label="Toggle menu" aria-expanded={isMobileMenuOpen} className="menu-toggle">
                  {isMobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
               </button>
             </div>
@@ -310,7 +310,7 @@ const Header = () => {
       )}
 
       <style>{`
-        @media (min-width: 768px) {
+        @media (min-width: 1180px) {
           .nav-desktop { display: flex !important; }
           .header-search-desktop { display: block !important; }
           .auth-links { display: flex !important; }

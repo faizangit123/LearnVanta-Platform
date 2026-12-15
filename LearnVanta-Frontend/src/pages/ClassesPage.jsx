@@ -80,14 +80,14 @@ const ClassesPage = () => {
 
   // Get subject count for each class
   const getSubjectCount = (classId) => {
-  return subjects.filter(s => s.class_ref?.id === classId).length;
+  return subjects.filter(s => s.classId === classId).length;
 };
 
 // Get total video count for a class
   const getVideoCount = (classId) => {
   return subjects
-    .filter(s => s.class_ref?.id === classId)
-    .reduce((total, s) => total + (s.video_count || 0), 0);
+    .filter(s => s.classId === classId)
+    .reduce((total, s) => total + (s.videoCount || 0), 0);
   };
 
   return (
@@ -137,11 +137,11 @@ const ClassesPage = () => {
                   </div>
                   <div className="class-stat">
                     <PlayCircleIcon />
-                    <span>{getVideoCount(classItem.id)}+ Videos</span>
+                    <span>{getVideoCount(classItem.id)} Videos</span>
                   </div>
                   <div className="class-stat">
                     <UsersIcon />
-                    <span>{classItem.student_count?.toLocaleString() || "0"} Students</span>
+                    <span>{classItem.studentCount?.toLocaleString() || "0"} Students</span>
                   </div>
                 </div>
 

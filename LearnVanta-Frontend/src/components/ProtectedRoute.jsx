@@ -37,12 +37,13 @@ const ProtectedRoute = ({
     return "default";
   };
 
+  const promptFeature = getFeatureFromPath();
   // Show login prompt when unauthenticated user tries to access protected route
   useEffect(() => {
     if (!isLoading && requireAuth && !isAuthenticated) {
-      showLoginPrompt(getFeatureFromPath());
+      showLoginPrompt(promptFeature);
     }
-  }, [isLoading, requireAuth, isAuthenticated, showLoginPrompt, location.pathname, feature]);
+  }, [isLoading, requireAuth, isAuthenticated, showLoginPrompt, promptFeature]);
 
 
   // Show loading state
@@ -123,7 +124,7 @@ const ProtectedRoute = ({
                 Please sign in to access this page
               </p>
               <button
-                onClick={() => showLoginPrompt(getFeatureFromPath())}
+                onClick={() => showLoginPrompt(promptFeature)}
                 className="btn btn-primary btn-md"
               >
                 Sign In

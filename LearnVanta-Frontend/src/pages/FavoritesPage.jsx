@@ -59,7 +59,7 @@ const formatDate = (dateString) => {
 };
 
 // Favorite Card Component
-const FavoriteCard = ({ item, viewMode, isDragging, onRemove, onAddNote, onTagClick, dragHandleProps }) => {
+const FavoriteCard = ({ item, viewMode, onRemove, onAddNote, dragHandleProps }) => {
   const [showQuickActions, setShowQuickActions] = useState(false);
 
   const cardStyles = {

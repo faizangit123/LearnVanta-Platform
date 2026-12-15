@@ -10,6 +10,9 @@ urlpatterns = [
     # ---------- PUBLIC: SUBJECTS ----------
     # ⚠️ IMPORTANT: "search" must come BEFORE "<str:class_id>/"
     path("subjects/", views.subjects_list),
+    path("subjects/detail/<str:subject_id>/", views.subject_detail),
+    path("chapters/", views.chapters_list),
+    path("chapters/detail/<str:chapter_id>/", views.chapter_detail),
     path("subjects/search/", views.search_subjects),
     path("subjects/<str:class_id>/", views.subjects_by_class),
 

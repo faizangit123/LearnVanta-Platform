@@ -63,12 +63,7 @@ const values = [
   },
 ];
 
-const stats = [
-  { value: "50K+", label: "Active Students" },
-  { value: "500+", label: "Video Lessons" },
-  { value: "15+", label: "Expert Teachers" },
-  { value: "98%", label: "Success Rate" },
-];
+
 
 const AboutPage = () => {
   return (
@@ -81,7 +76,7 @@ const AboutPage = () => {
               <div className="hero-icon">
                 <GraduationCapIcon />
               </div>
-              <h1>About LearVanta</h1>
+              <h1>About LearnVanta</h1>
               <p>
                 Empowering students across India with quality education through 
                 engaging video lessons and comprehensive study materials.
@@ -97,7 +92,7 @@ const AboutPage = () => {
               <div className="mission-content">
                 <h2>Our Mission</h2>
                 <p>
-                  At LearVanta, we believe that quality education should be accessible to every 
+                  At LearnVanta, we believe that quality education should be accessible to every
                   student, regardless of their location or background. Our mission is to bridge 
                   the gap between students and world-class education through technology.
                 </p>
@@ -117,20 +112,6 @@ const AboutPage = () => {
                   alt="Students learning together" 
                 />
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Stats Section */}
-        <section className="static-section stats-section">
-          <div className="container">
-            <div className="stats-grid">
-              {stats.map((stat, index) => (
-                <div key={index} className="stat-item">
-                  <h3>{stat.value}</h3>
-                  <p>{stat.label}</p>
-                </div>
-              ))}
             </div>
           </div>
         </section>
@@ -159,7 +140,7 @@ const AboutPage = () => {
           <div className="container">
             <div className="cta-content">
               <h2>Ready to Start Learning?</h2>
-              <p>Join thousands of students who are already learning with LearVanta</p>
+              <p>Find your next lesson and save it for revision.</p>
               <div className="cta-buttons">
                 <Link to="/register" className="btn btn-primary btn-lg">
                   Get Started Free

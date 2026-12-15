@@ -1,3 +1,5 @@
+import math
+from django.db import transaction
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -26,13 +28,16 @@ from content.models import Video
 # WATCH HISTORY
 # ---------------------------
 
-@api_view(["GET", "POST"])
+@api_view(["GET", "POST", "DELETE"])
 @permission_classes([IsAuthenticated])
 def watch_history_list(request):
+    if request.method == "DELETE":
+        WatchHistory.objects.filter(user=request.user).delete()
+        return Response(status=204)
     user = request.user
 
     if request.method == "GET":
-        history = WatchHistory.objects.filter(user=user).order_by("-watched_at")
+        history = WatchHistory.objects.filter(user=user).select_related("video__chapter__subject").order_by("-watched_at")
         serializer = WatchHistorySerializer(history, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -95,10 +100,16 @@ def progress_detail(request, video_id):
             return Response({"error": "Invalid progress values"}, status=400)
 
 
-        obj.current_time = current
+        if not math.isfinite(current) or not math.isfinite(duration) or current < 0 or duration <= 0:
+            return Response({"error": "Invalid progress values"}, status=400)
+        obj.current_time = min(current, duration)
         obj.duration = duration
-        obj.percentage = int((current / duration) * 100) if duration > 0 else 0
-        obj.save()
+        obj.percentage = int(obj.current_time / duration * 100)
+        with transaction.atomic():
+            obj.save()
+            WatchHistory.objects.update_or_create(
+                user=user, video=video, defaults={"progress_percentage": obj.percentage}
+            )
 
         serializer = WatchProgressSerializer(obj)
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -111,7 +122,7 @@ def progress_detail(request, video_id):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def favorites_list(request):
-    favorites = Favorite.objects.filter(user=request.user)
+    favorites = Favorite.objects.filter(user=request.user).select_related("video__chapter__subject")
     serializer = FavoriteSerializer(favorites, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -129,7 +140,7 @@ def favorites_toggle(request, video_id):
     else:
         Favorite.objects.create(user=user, video=video)
 
-    favorites = Favorite.objects.filter(user=user)
+    favorites = Favorite.objects.filter(user=user).select_related("video__chapter__subject")
     serializer = FavoriteSerializer(favorites, many=True)
 
     return Response(serializer.data, status=status.HTTP_200_OK)
@@ -143,7 +154,7 @@ def favorites_add(request, video_id):
 
     Favorite.objects.get_or_create(user=user, video=video)
 
-    favorites = Favorite.objects.filter(user=user)
+    favorites = Favorite.objects.filter(user=user).select_related("video__chapter__subject")
     serializer = FavoriteSerializer(favorites, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -156,7 +167,7 @@ def favorites_remove(request, video_id):
         video_id=video_id
     ).delete()
 
-    favorites = Favorite.objects.filter(user=request.user)
+    favorites = Favorite.objects.filter(user=request.user).select_related("video__chapter__subject")
     serializer = FavoriteSerializer(favorites, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -189,6 +200,8 @@ def notes_by_video(request, video_id):
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def notes_list_create(request):
+    if request.method == "POST" and not request.data.get("video"):
+        return Response({"video": ["Select a lesson."]}, status=400)
     if request.method == "GET":
         notes = Note.objects.filter(user=request.user)
         serializer = NoteSerializer(notes, many=True)
@@ -307,40 +320,27 @@ def playlists_reorder(request, playlist_id):
     if not isinstance(new_order, list):
         return Response({"error": "video_ids must be a list"}, status=400)
 
-    for index, vid in enumerate(new_order):
-        UserPlaylistVideo.objects.filter(
-            playlist=playlist,
-            video_id=vid
-        ).update(order=index)
-    playlist.refresh_from_db()
+    items = list(playlist.playlist_videos.all())
+    if not all(isinstance(key, str) for key in new_order) or len(items) != len(new_order):
+        return Response({"error": "Invalid playlist order."}, status=400)
+    if {link.video_id for link in items} != set(new_order):
+        return Response({"error": "Include each playlist video exactly once."}, status=400)
+    positions = {key: index for index, key in enumerate(new_order)}
+    for link in items:
+        link.order = positions[link.video_id]
+    UserPlaylistVideo.objects.bulk_update(items, ["order"])
     serializer = UserPlaylistSerializer(playlist)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
-@api_view(["GET", "DELETE"])
+@api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAuthenticated])
 def playlist_detail(request, playlist_id):
-    try:
-        playlist = UserPlaylist.objects.get(
-            id=playlist_id,
-            user=request.user
-        )
-    except UserPlaylist.DoesNotExist:
-        return Response(
-            {"detail": "Playlist not found"},
-            status=status.HTTP_404_NOT_FOUND
-        )
-
-    if request.method == "GET":
-        return Response({
-            "id": playlist.id,
-            "title": playlist.title,
-            "description": playlist.description,
-            "is_public": playlist.is_public,
-            "video_ids": list(
-                playlist.videos.values_list("id", flat=True)
-            ),"created_at": playlist.created_at,
-            },status=status.HTTP_200_OK)
-
+    playlist = get_object_or_404(UserPlaylist, pk=playlist_id, user=request.user)
     if request.method == "DELETE":
         playlist.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(status=204)
+    if request.method == "PATCH":
+        serializer = UserPlaylistSerializer(playlist, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+    return Response(UserPlaylistSerializer(playlist).data)

@@ -10,8 +10,8 @@ urlpatterns = [
     path("chapters/<str:chapter_id>/resources/", views.resources_by_chapter),
 
     # Resource detail
-    path("<str:resource_id>/", views.resource_detail),
-    path("<str:resource_id>/track-download/", views.track_download),
+    path("<uuid:resource_id>/", views.resource_detail),
+    path("<uuid:resource_id>/track-download/", views.track_download),
 
     # Admin upload (both supported)
     path("upload/", views.resource_upload),

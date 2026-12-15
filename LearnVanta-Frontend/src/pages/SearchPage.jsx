@@ -92,7 +92,7 @@ const SearchPage = () => {
   // FILTER SUBJECTS BY CLASS
   const availableSubjects = useMemo(() => {
     if (!selectedClass) return subjects;
-    return subjects.filter(s => s.class_ref?.id === selectedClass);
+    return subjects.filter(s => s.classId === selectedClass);
   }, [subjects, selectedClass]);
 
   // SEARCH LOGIC (REAL)
@@ -102,8 +102,8 @@ const SearchPage = () => {
         v.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         v.description?.toLowerCase().includes(searchQuery.toLowerCase());
 
-      const cls = !selectedClass || v.subject?.class_ref?.id === selectedClass;
-      const sub = !selectedSubject || v.subject?.id === selectedSubject;
+      const cls = !selectedClass || v.classId === selectedClass;
+      const sub = !selectedSubject || v.subjectId === selectedSubject;
       const type = !selectedVideoType || v.video_type === selectedVideoType;
 
       return text && cls && sub && type;
@@ -113,7 +113,7 @@ const SearchPage = () => {
   const subjectResults = useMemo(() => {
     return subjects.filter(s => {
       const text = s.name.toLowerCase().includes(searchQuery.toLowerCase());
-      const cls = !selectedClass || s.class_ref?.id === selectedClass;
+      const cls = !selectedClass || s.classId === selectedClass;
       return text && cls;
     });
   }, [subjects, searchQuery, selectedClass]);

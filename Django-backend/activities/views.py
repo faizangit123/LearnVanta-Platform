@@ -1,5 +1,5 @@
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from django.utils import timezone
 
@@ -32,33 +32,12 @@ def activities_list(request):
 # CREATE ACTIVITY
 # ----------------------------------
 @api_view(["POST"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdminUser])
 def create_activity(request):
-    """
-    Frontend sends: { type, details }
-    Backend injects: user + timestamp
-    Logging must NEVER crash the app.
-    """
-    try:
-        # ✅ FIX: Safely handle anonymous users — user.id is None when not authenticated
-        user_id = request.user.id if request.user.is_authenticated else None
-
-        serializer = ActivityLogSerializer(data={
-            "type": request.data.get("type"),
-            "details": request.data.get("details", {}),
-            "user": user_id,
-            "timestamp": timezone.now(),
-        })
-
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
-
-    except Exception:
-        # Swallow all logging errors — never crash the app for activity logging
-        pass
-
-    return Response({"ignored": True}, status=200)
+    serializer = ActivityLogSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save(details={**serializer.validated_data.get("details", {}), "user_id": str(request.user.id)})
+    return Response(serializer.data, status=201)
 
 
 # ----------------------------------

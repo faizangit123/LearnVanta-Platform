@@ -94,8 +94,8 @@ const ResetPasswordPage = () => {
     setError("");
 
     // Validation
-    if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters");
       return;
     }
 
@@ -147,7 +147,7 @@ const ResetPasswordPage = () => {
               <div className="auth-logo-icon">
                 <GraduationCapIcon />
               </div>
-              <span>EduStream</span>
+              <span>LearnVanta</span>
             </Link>
           </div>
 
@@ -196,7 +196,7 @@ const ResetPasswordPage = () => {
               <div className="auth-logo-icon">
                 <GraduationCapIcon />
               </div>
-              <span>EduStream</span>
+              <span>LearnVanta</span>
             </Link>
           </div>
 
@@ -245,7 +245,7 @@ const ResetPasswordPage = () => {
             <div className="auth-logo-icon">
               <GraduationCapIcon />
             </div>
-            <span>LearVanta</span>
+            <span>LearnVanta</span>
           </Link>
           <div
             style={{
@@ -263,7 +263,7 @@ const ResetPasswordPage = () => {
             <LockIcon />
           </div>
           <h1>Create new password</h1>
-          <p>Your new password must be at least 6 characters</p>
+          <p>Your new password must be at least 8 characters</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">

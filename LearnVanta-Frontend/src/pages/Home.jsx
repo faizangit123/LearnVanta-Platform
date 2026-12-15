@@ -111,17 +111,17 @@ const Home = () => {
         <div className="hero-content container">
           <div className="hero-grid">
             <div className="hero-text">
-              <div className="hero-badge"><StarIcon filled /> <span>Learning platforms</span></div>
-              <h1 className="hero-title">Learn Smarter, <span className="gradient-text">Score Higher</span></h1>
-              <p className="hero-description">Quality education for Class 8-12 and College students. Expert video lessons, comprehensive notes, and exam-focused content.</p>
+              <div className="hero-badge"><StarIcon filled /> <span>LearnVanta study library</span></div>
+              <h1 className="hero-title">What will you <span className="gradient-text">learn today?</span></h1>
+              <p className="hero-description">Explore maths, chemistry and physics. Take notes at the exact moment a concept clicks, then pick up where you left off.</p>
               <div className="hero-actions">
                 <Link to="/classes" className="btn btn-primary btn-lg btn-rounded"><span>Start Learning Free</span><ArrowRightIcon /></Link>
-                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-lg btn-rounded"><PlayIcon /><span>Watch on YouTube</span></a>
+                <Link to="/videos" className="btn btn-outline btn-lg btn-rounded"><PlayIcon /><span>Browse lessons</span></Link>
               </div>
               <div className="hero-stats">
-                <div><p className="stat-value">500+</p><p className="stat-label">Video Lessons</p></div>
-                <div><p className="stat-value">50K+</p><p className="stat-label">Students</p></div>
-                <div><p className="stat-value">4.9</p><p className="stat-label">Rating</p></div>
+                <div><p className="stat-value">{recentVideos.length || "—"}</p><p className="stat-label">Lessons</p></div>
+                <div><p className="stat-value">{new Set(recentVideos.map(v => v.subjectId)).size || "—"}</p><p className="stat-label">Subjects</p></div>
+                <div><p className="stat-value">{new Set(recentVideos.map(v => v.chapterId)).size || "—"}</p><p className="stat-label">Chapters</p></div>
               </div>
             </div>
             <div className="hero-image">
@@ -186,14 +186,14 @@ const Home = () => {
       {/* Classes Section */}
       <section className="section">
         <div className="container">
-          <div className="section-header"><h2 className="section-title">Choose Your Class</h2><p className="section-description">From Class 8 to College level, we've got comprehensive courses tailored for each grade.</p></div>
+          <div className="section-header"><h2 className="section-title">Choose Your Class</h2><p className="section-description">Pick a class to explore its subjects and chapters.</p></div>
           <div className="grid gap-6 sm-grid-cols-2 lg-grid-cols-3">
             {classes.map((classItem) => (
               <Link key={classItem.id} to={`/class/${classItem.id}`} className="card card-interactive class-card" style={styles.videoCard}>
-                <div className={`class-icon ${classItem.color}`}>{classItem.grade}</div>
+                <div className={`class-icon ${classItem.color}`}>{classItem.grade ?? classItem.name.replace("Class ", "")}</div>
                 <h3 className="class-title">{classItem.name}</h3>
                 <p className="class-description">{classItem.description}</p>
-                <div className="class-meta"><span className="class-meta-item"><BookOpenIcon /> {classItem.subjectCount} Subjects</span><span className="class-meta-item"><UsersIcon /> {(classItem.studentCount / 1000).toFixed(1)}K</span></div>
+                <div className="class-meta"><span className="class-meta-item"><BookOpenIcon /> {classItem.subjectCount ?? new Set(recentVideos.filter(v => v.classId === classItem.id).map(v => v.subjectId)).size} Subjects</span><span className="class-meta-item"><UsersIcon /> {classItem.studentCount} learners</span></div>
                 <div className="class-cta"><span>Explore</span><ChevronRightIcon /></div>
               </Link>
             ))}
@@ -301,7 +301,7 @@ const Home = () => {
       <section className="cta-section">
         <div className="container cta-content">
           <h2 className="cta-title">Ready to Start Learning?</h2>
-          <p className="cta-description">Join thousands of students improving their grades with our lessons.</p>
+          <p className="cta-description">Save your favorite lessons, build playlists and keep your study notes together.</p>
           <div className="cta-actions">
             <Link to="/register" className="btn btn-lg btn-rounded cta-btn-primary">Get Started Free</Link>
             <Link to="/classes" className="btn btn-lg btn-rounded cta-btn-secondary">Browse Courses</Link>

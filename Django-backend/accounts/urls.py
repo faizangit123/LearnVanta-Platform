@@ -11,6 +11,8 @@ These endpoints are consumed by:
 """
 
 urlpatterns = [
+    path("admin/users/", views.admin_users),
+    path("admin/users/<uuid:user_id>/", views.manage_user),
     # ----------------------------------------
     # AUTH
     # ----------------------------------------

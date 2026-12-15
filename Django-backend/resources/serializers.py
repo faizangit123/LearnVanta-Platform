@@ -17,7 +17,7 @@ class ResourceSerializer(serializers.ModelSerializer):
             'type',
             'title',
             'file_name',      # 🔧 fixed
-            'file_url',
+            'file_url', 'file_size',
             'size',
             'mime_type',
             'download_count',

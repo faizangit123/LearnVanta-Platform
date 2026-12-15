@@ -66,11 +66,12 @@ const UserPlaylistsPage = () => {
     ? getPlaylistWithVideos(selectedPlaylistId) 
     : null;
 
-  const handleCreatePlaylist = (e) => {
+  const handleCreatePlaylist = async (e) => {
     e.preventDefault();
     if (!formName.trim()) return;
     
-    createPlaylist(formName, formDesc);
+    try { await createPlaylist({title: formName, description: formDesc}); }
+    catch (error) { window.alert(error.message); return; }
     setFormName("");
     setFormDesc("");
     setShowCreateModal(false);
@@ -82,11 +83,12 @@ const UserPlaylistsPage = () => {
     setFormDesc(playlist.description || "");
   };
 
-  const handleUpdatePlaylist = (e) => {
+  const handleUpdatePlaylist = async (e) => {
     e.preventDefault();
     if (!formName.trim() || !editingPlaylist) return;
     
-    updatePlaylist(editingPlaylist.id, { name: formName, description: formDesc });
+    try { await updatePlaylist(editingPlaylist.id, { name: formName, description: formDesc }); }
+    catch (error) { window.alert(error.message); return; }
     setEditingPlaylist(null);
     setFormName("");
     setFormDesc("");

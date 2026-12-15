@@ -76,7 +76,7 @@ const ForgotPasswordPage = () => {
               <div className="auth-logo-icon">
                 <GraduationCapIcon />
               </div>
-              <span>EduStream</span>
+              <span>LearnVanta</span>
             </Link>
           </div>
 
@@ -140,7 +140,7 @@ const ForgotPasswordPage = () => {
             <div className="auth-logo-icon">
               <GraduationCapIcon />
             </div>
-            <span>EduStream</span>
+            <span>LearnVanta</span>
           </Link>
           <div
             style={{

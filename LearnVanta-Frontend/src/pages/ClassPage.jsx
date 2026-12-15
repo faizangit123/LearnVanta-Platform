@@ -256,20 +256,26 @@ const ClassPage = () => {
   const [classData, setClassData] = useState(null);
   const [allSubjects, setAllSubjects] = useState([]);
 
+  const [pending, setPending] = useState(true);
   useEffect(() => {
-  Promise.all([
+  let active = true;
+    setPending(true);
+    Promise.all([
     apiRequest(`/content/classes/${classId}/`),
     apiRequest(`/content/subjects/${classId}/`)
   ])
     .then(([classRes, subjectsRes]) => {
+      if (!active) return;
       setClassData(classRes);
       setAllSubjects(subjectsRes || []);
     })
     .catch(() => {
+      if (!active) return;
       setClassData(null);
       setAllSubjects([]);
-    });
-}, [classId]);
+    }).finally(() => { if (active) setPending(false); });
+    return () => { active = false; };
+  }, [classId]);
 
 
   // Separate primary (Maths) and secondary subjects
@@ -298,6 +304,7 @@ const ClassPage = () => {
     },
   ];
 
+  if (pending) return <MainLayout><p role="status" className="loading-screen">Loading lessons…</p></MainLayout>;
   if (!classData) {
     return (
       <MainLayout>
@@ -409,7 +416,7 @@ const ClassPage = () => {
                     backgroundClip: "text",
                   }}
                 >
-                  {(classData.studentCount / 1000).toFixed(1)}K+
+                  {classData.studentCount.toLocaleString()}
                 </div>
                 <div className="class-stat-label">Students</div>
               </div>
@@ -602,7 +609,7 @@ const ClassPage = () => {
                 <div className="class-visual-icon">
                   <UsersIcon />
                 </div>
-                <div className="class-visual-number">{classData.studentCount.toLocaleString()}+</div>
+                <div className="class-visual-number">{classData.studentCount.toLocaleString()}</div>
                 <div className="class-visual-label">Active Students</div>
               </div>
             </div>

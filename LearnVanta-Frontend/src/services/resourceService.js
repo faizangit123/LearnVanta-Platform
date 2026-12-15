@@ -48,9 +48,11 @@ const normalizeResource = (resource) => ({
   chapterId: resource.chapter_id,
   type: resource.resource_type || resource.type,
   title: resource.title || RESOURCE_TYPE_LABELS[resource.resource_type],
-  file: resource.file,
+  file: resource.file_url,
+  file_url: resource.file_url,
+  url: resource.file_url,
   fileName: resource.file_name || "",
-  size: resource.size || null,
+  size: resource.file_size ?? 0,
   mimeType: resource.mime_type || "application/pdf",
   uploadedAt: resource.created_at || resource.uploaded_at,
   downloadCount: resource.download_count || 0,
@@ -183,4 +185,3 @@ export const trackDownload = async (resourceId) => {
     method: "POST",
   });
 };
-

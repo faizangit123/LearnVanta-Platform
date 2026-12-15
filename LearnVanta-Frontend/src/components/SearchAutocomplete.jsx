@@ -48,7 +48,7 @@ const ArrowRightIcon = () => (
 const SearchAutocomplete = ({ 
   placeholder = "Search videos, subjects...", 
   onClose,
-  isMobile = false,
+
   className = ""
 }) => {
   const [query, setQuery] = useState("");
