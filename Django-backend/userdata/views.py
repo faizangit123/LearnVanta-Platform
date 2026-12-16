@@ -22,6 +22,7 @@ from .serializers import (
     UserPlaylistSerializer
 )
 from content.models import Video
+from content.views import maths_videos
 
 
 # ---------------------------
@@ -73,6 +74,18 @@ def watch_history_delete(request, video_id):
 # ---------------------------
 # WATCH PROGRESS
 # ---------------------------
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def progress_list(request):
+    """Keep the progress report independent of the user's optional viewing history."""
+    rows = WatchProgress.objects.filter(
+        user=request.user, video__in=maths_videos(), current_time__gt=0
+    ).order_by("-updated_at").values("video_id", "percentage", "current_time")
+    return Response([{"videoId": row["video_id"], "progress": row["percentage"],
+                      "currentTime": row["current_time"]} for row in rows])
+
+
 
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])

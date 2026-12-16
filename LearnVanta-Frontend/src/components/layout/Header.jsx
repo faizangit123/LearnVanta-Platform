@@ -5,8 +5,8 @@ import {useAuth} from '../../context/AuthContext';
 import {useTheme} from '../../context/ThemeContext';
 import Mark from './Mark';
 
-const study = [['/continue-watching','Continue watching'],['/history','History'],['/favorites','Favorites'],['/playlists','Playlists'],['/notes','Notes']];
-const routes = [['/','Explore'],['/classes','Classes']];
+const study = [['/continue-watching','Continue watching'],['/history','History'],['/favorites','Saved lessons'],['/progress','Progress'],['/playlists','Playlists'],['/notes','Notes']];
+const routes = [['/','Explore'],['/classes','Classes'],['/videos','Lessons']];
 export default function Header(){
   const [open,setOpen]=useState('');
   const root=useRef(null);
@@ -33,7 +33,7 @@ export default function Header(){
       <Mark/>
       <nav className="lv-desk" aria-label="Primary">
         {links(routes)}
-        <Link to={{pathname:"/",search:location.pathname==="/"?location.search:"",hash:"#practice"}}>Practice</Link>
+        <NavLink to={{pathname:'/practice',search:location.pathname==='/'?location.search:''}}>Practice</NavLink>
         <div className="lv-anchor">
           <button onClick={()=>toggle('study')} aria-expanded={open==='study'}>My study <ChevronDown size={15}/></button>
           {open==='study' && <div className="lv-menu">{links(study)}</div>}
@@ -49,7 +49,7 @@ export default function Header(){
         <button className="lv-mobile" aria-label="Toggle menu" aria-expanded={open==='mobile'} onClick={()=>toggle('mobile')}>{open==='mobile'?<X/>:<Menu/>}</button>
       </div>
     </div>
-    {open==='mobile' && <nav className="lv-menu lv-drawer">{links(routes)}<Link to={{pathname:"/",search:location.pathname==="/"?location.search:"",hash:"#practice"}}>Practice</Link><hr/>{links(study)}<hr/>{account}</nav>}
+    {open==='mobile' && <nav className="lv-menu lv-drawer">{links(routes)}<NavLink to={{pathname:'/practice',search:location.pathname==='/'?location.search:''}}>Practice</NavLink><hr/>{links(study)}<hr/>{account}</nav>}
     {open==='search' && <form className="lv-search" onSubmit={e=>{
       e.preventDefault();
       const term=e.currentTarget.elements.query.value.trim();

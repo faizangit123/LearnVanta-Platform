@@ -82,11 +82,13 @@ The [development Compose file](Django-backend/docker-compose.yml) starts Postgre
 
 The starter catalog contains 12 public demo videos in nine maths chapters. The sample videos come from their original channels. Replace these examples with the teacher’s YouTube lessons through the teacher dashboard. The backend seed source is [maths.json](Django-backend/content/maths.json). Keep the public [offline catalog](LearnVanta-Frontend/src/config/starter.json) in sync when changing demos. No videos are bundled or rehosted. The seed command skips populated catalogs. Migration 0002 replaces known broken starter links only where the original lesson metadata matches.
 
-The client accepts a server origin or an address ending in `/api/v1`. When public catalog requests time out or the API is unavailable, the site identifies the read-only starter catalog and offers a retry. Guests can resume their most recent 50 videos in the same browser. Account progress, personal notes and playlists use Django. The starter catalog does not include user data.
+The client accepts a server origin or an address ending in `/api/v1`. The public catalogue paints from the bundled maths lessons while Django warms up, then reconciles with live data. On a network error, a notice identifies the starter catalogue. Guest playback positions (up to 150), history, bookmarks and playlists stay in this browser and are separate from account data. Signed-in progress is independent of history. Notes and progress reports require login. Anonymous comments are held for teacher review. The author can remove them from the original browser using a local deletion key.
+
+Visit /practice for the four question sets, worked feedback and interactive graph tools. /classes leads to the levels and their lessons.
 
 For production use a persistent database, a stable private `SECRET_KEY`, `DEBUG=False`, a verified sender in `DEFAULT_FROM_EMAIL` and a configured `SENDGRID_API_KEY` or an alternative Django email backend. Set `FRONTEND_URL` to the deployed site and configure additional trusted origins through `CORS_ALLOWED_ORIGINS` if needed. Configure persistent storage and a media server for uploaded files. Run migrations before starting the app and check `/api/health/`.
 
-The [Render configuration](render.yaml) references an existing database by name. Configure a persistent database and verified email provider before accepting real students. The free database is temporary. Keep all credentials in Render.
+The [Render configuration](render.yaml) expects DATABASE_URL as a private environment variable. Production uses Neon PostgreSQL on the Free plan, which has usage limits. Keep the service on its current database when changing deployment settings. The retired Render demo database is no longer the source of truth. The one-time migration utility is not part of service startup. Keep all credentials out of Git. Verify SendGrid delivery before inviting real students.
 
 ## Browser checks
 

@@ -50,7 +50,7 @@ export function useWatchProgress(videoId) {
         if(token===getAuthToken()) setStatus('synced');
       } catch {if(token===getAuthToken()) setStatus('unavailable');}
     };
-    queue.current=force ? persist() : queue.current.then(persist);
+    queue.current=queue.current.then(persist);
     return queue.current;
   },[user,videoId]);
 

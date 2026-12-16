@@ -1,6 +1,4 @@
 import React from "react";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useAuthPrompt } from "../context/AuthPromptContext.jsx";
 
 // Resource Types: pdf, image, link, video, document
 
@@ -77,27 +75,16 @@ const getResourceColor = (type) => {
   }
 };
 
-const LockIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </svg>
-);
+
 
 const VideoResources = ({ resources }) => {
-  const { isAuthenticated } = useAuth();
-  const { showLoginPrompt } = useAuthPrompt();
 
   if (!resources || resources.length === 0) {
     return null;
   }
 
   const handleResourceClick = (resource) => {
-    // Check authentication for downloads (links are okay without login)
-    if (!isAuthenticated && resource.type !== "link") {
-      showLoginPrompt("downloads");
-      return;
-    }
+
 
     if (resource.type === "link") {
       window.open(resource.url, "_blank", "noopener,noreferrer");
@@ -106,7 +93,7 @@ const VideoResources = ({ resources }) => {
       const link = document.createElement("a");
       link.href = resource.url;
       link.download = resource.title;
-      link.target = "_blank";
+      link.target = "_blank";link.rel="noopener noreferrer";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -136,9 +123,7 @@ const VideoResources = ({ resources }) => {
               )}
             </div>
             <div className="resource-action">
-              {!isAuthenticated && resource.type !== "link" ? (
-                <LockIcon />
-              ) : resource.type === "link" ? (
+              {resource.type === "link" ? (
                 <ExternalLinkIcon />
               ) : (
                 <DownloadIcon />

@@ -22,6 +22,7 @@ urlpatterns = [
     # ---------------------------
     # WATCH PROGRESS
     # ---------------------------
+    path("progress/", views.progress_list, name="progress-list"),
     path("progress/<str:video_id>/", views.progress_detail, name="progress"),
 
     # ---------------------------

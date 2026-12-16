@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import * as videoService from "../services/videoService";
+import {guestHistory,visit,forget} from '../services/guestProgress';
 import { useAuth } from "../context/AuthContext.jsx"; 
 
 export const useWatchHistory = () => {
@@ -20,7 +21,7 @@ export const useWatchHistory = () => {
   const loadHistory = useCallback(async () => {
     // HARD GUARD: never call backend if logged out
     if (!isAuthenticated) {
-      setHistory([]);
+      setHistory(guestHistory());
       setIsLoading(false);
       return;
     }
@@ -46,7 +47,8 @@ export const useWatchHistory = () => {
   // ADD TO HISTORY
   // ============================================
   const addToHistory = useCallback(async (video) => {
-    if (!isAuthenticated || !video?.id) return;
+    if(!video?.id)return;
+    if(!isAuthenticated){visit(video.id);setHistory(guestHistory());return;}
 
     try {
       const updated = await videoService.addToWatchHistory(video);
@@ -60,7 +62,8 @@ export const useWatchHistory = () => {
   // REMOVE FROM HISTORY
   // ============================================
   const removeFromHistory = useCallback(async (videoId) => {
-    if (!isAuthenticated || !videoId) return;
+    if (!videoId) return;
+    if(!isAuthenticated){setHistory(forget(videoId));return;}
 
     try {
       const updated = await videoService.removeFromWatchHistory(videoId);
@@ -74,7 +77,7 @@ export const useWatchHistory = () => {
   // CLEAR HISTORY
   // ============================================
   const clearHistory = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if(!isAuthenticated){setHistory(forget());return;}
 
     try {
       await videoService.clearWatchHistory();

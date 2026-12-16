@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import * as videoService from '../services/videoService';
+import {bookmark,saved} from '../services/guestProgress';
 import { useAuth } from '../context/AuthContext.jsx'; 
 
 // ============================================
@@ -46,7 +47,7 @@ export const useFavorites = () => {
 
   const loadFavorites = useCallback(async () => {
     if (!isAuthenticated) {
-      setFavorites([]);
+      setFavorites(saved());
       setIsLoading(false);
       return;
     }
@@ -111,7 +112,9 @@ export const useFavorites = () => {
 
   const toggleFavorite = useCallback(async (video) => {
     if (!isAuthenticated) {
-      return { favorites: [], isFavorite: false };
+      const rows=bookmark(video.id);
+      setFavorites(rows);
+      return {favorites:rows,isFavorite:rows.some(row=>row.videoId===video.id)};
     }
 
     try {

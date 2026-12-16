@@ -116,6 +116,10 @@ test('stopping a lesson saves the timestamp for guests and signed-in learners', 
     await expect(page.locator('.lv-progress')).toContainText(seconds/2+'%');
   };
   await visitAndPause(46);
+  await page.goto('/continue-watching');
+  await expect(page.locator('.study-row').first()).toContainText('23%');
+  await page.locator('.study-row a').first().click();
+  await expect(page.locator('iframe[src*="start=46"]')).toBeVisible();
   await page.reload();
   await expect(page.locator('iframe[src*="start=46"]')).toBeVisible();
   await page.goto('/register');
@@ -126,6 +130,10 @@ test('stopping a lesson saves the timestamp for guests and signed-in learners', 
   const synced=page.waitForResponse(r=>r.url().includes('/progress/') && r.request().method()==='POST' && r.ok());
   await visitAndPause(80);
   await synced;
+  await page.goto('/progress');
+  await expect(page.locator('.study-row').first()).toContainText('40%');
+  await page.locator('.study-row a').first().click();
+  await expect(page.locator('iframe[src*="start=80"]')).toBeVisible();
   await page.reload();
   await expect(page.locator('iframe[src*="start=80"]')).toBeVisible();
   await page.getByRole('button',{name:'Account menu'}).click();
@@ -201,11 +209,61 @@ test('practice tracks the selected class and gives worked feedback',async({page}
   await page.goto('/');
   await page.getByRole('button',{name:'College'}).click();
   await page.getByRole('link',{name:'Practice',exact:true}).click();
+  await expect(page).toHaveURL(/practice\?level=class-college/);
   await expect(page.locator('.practice')).toBeInViewport();
+  await page.getByRole('slider').fill('1.5');
+  await expect(page.locator('.readout')).toContainText('1.5');
   await page.getByRole('button',{name:'(4, −2)'}).click();
   await expect(page.locator('.practice')).toContainText('Correct.');
   await page.getByRole('button',{name:'Next question'}).click();
   await expect(page.locator('.practice')).toContainText('matrix');
   await page.getByRole('button',{name:'2 × 2'}).click();
   await expect(page.locator('.practice')).toContainText('3 rows and 5 columns');
+});
+
+test('guest study tools, moderated comments and account boundaries',async({page})=>{
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.goto('/video/vid-math11-1');
+  await expect(page.locator('html')).toHaveClass(/light/);
+  await page.getByRole('button',{name:'Save',exact:true}).first().click();
+  await page.getByLabel('Comment',{exact:true}).fill('How can I represent this union?');
+  await page.getByRole('button',{name:'Post comment'}).click();
+  await expect(page.locator('.discussion article').first()).toContainText('Awaiting review');
+  await page.reload();
+  await page.getByRole('button',{name:'Delete comment'}).first().click();
+  await expect(page.locator('.discussion article')).toHaveCount(0);
+  for(const path of ['/history','/favorites']){
+    await page.goto(path);
+    await expect(page.locator('.study-row a')).toHaveCount(1);
+    await page.locator('.study-row button').click();
+    await expect(page.locator('.study-empty')).toBeVisible();
+  }
+  await page.goto('/playlists');
+  await page.getByRole('button',{name:'New Playlist'}).click();
+  await page.getByPlaceholder('My awesome playlist').fill('My revision');
+  await page.locator('form button[type="submit"]').click();
+  await page.reload();
+  await expect(page.getByText('My revision').first()).toBeVisible();
+  await page.goto('/video/vid-math11-1');
+  await page.getByTitle('Add to playlist',{exact:true}).click();
+  const list=page.getByRole('button',{name:/My revision/});
+  await list.click();
+  await expect(list).toHaveAttribute('aria-pressed','true');
+  await page.goto('/playlists');
+  await page.getByText('My revision',{exact:true}).first().click();
+  await expect(page.locator('main a[href="/video/vid-math11-1"]').first()).toBeVisible();
+  for(const path of ['/progress','/notes']){
+    await page.goto(path);
+    await expect(page).toHaveURL(/login/);
+  }
+});
+
+test('classes, lessons and practice open while the API is stalled',async({page})=>{
+  await page.setViewportSize({width:320,height:760});
+  await page.route('**/api/v1/**',()=>{});
+  for(const [path,target] of [['classes','.class-card'],['practice','.workbench'],['class/class-10','.lv-row'],['videos','main a[href^="/video/"]'],['video/vid-math11-1','iframe']]){
+    await page.goto('/'+path,{waitUntil:'domcontentloaded'});
+    await expect(page.locator(target).first()).toBeVisible({timeout:4000});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  }
 });

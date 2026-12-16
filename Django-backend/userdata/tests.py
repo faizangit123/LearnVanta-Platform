@@ -61,6 +61,14 @@ class LearnerTests(APITestCase):
         self.assertEqual(self.client.get(base + "history/").data[0]["progress"], 25)
         self.client.delete(base + "history/")
         self.assertEqual(self.client.get(base + "history/").data, [])
+        summary = base + "progress/"
+        self.assertEqual(self.client.get(summary).data, [
+            {"videoId": self.first.pk, "progress": 25, "currentTime": 15.5}
+        ])
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(summary).data, [])
+        self.client.force_authenticate(None)
+        self.assertIn(self.client.get(summary).status_code, (401, 403))
 
     def test_notes_are_private_and_editable(self):
         base = "/api/v1/userdata/notes/"

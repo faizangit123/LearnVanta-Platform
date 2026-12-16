@@ -10,9 +10,8 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Home from "./pages/Home.jsx";
 const Curriculum = React.lazy(() => import("./pages/Curriculum.jsx"));
 const VideosPage = React.lazy(() => import("./pages/VideosPage.jsx"));
-const WatchHistoryPage = React.lazy(() => import("./pages/WatchHistoryPage.jsx"));
-const FavoritesPage = React.lazy(() => import("./pages/FavoritesPage.jsx"));
-const ContinueWatchingPage = React.lazy(() => import("./pages/ContinueWatchingPage.jsx"));
+const StudyPage = React.lazy(() => import("./pages/StudyPage.jsx"));
+const PracticePage = React.lazy(() => import("./pages/PracticePage.jsx"));
 const VideoPage = React.lazy(() => import("./pages/VideoPage.jsx"));
 const NotesPage = React.lazy(() => import("./pages/NotesPage.jsx"));
 const UserPlaylistsPage = React.lazy(() => import("./pages/UserPlaylistsPage.jsx"));
@@ -26,6 +25,7 @@ const TermsPage = React.lazy(() => import("./pages/TermsPage.jsx"));
 const NotFound = React.lazy(() => import("./pages/NotFound.jsx"));
 
 function ConnectionStatus() {
+  const [storage,storageWarning]=React.useState(false);
   const [starter, setStarter] = React.useState(false);
   const [offline,setOffline]=React.useState(false);
   React.useEffect(()=>{
@@ -34,10 +34,13 @@ function ConnectionStatus() {
     return ()=>window.removeEventListener("learnvanta:offlineLogout",warn);
   },[]);
   React.useEffect(() => {
+    const warn=()=>storageWarning(true);
+    window.addEventListener('learnvanta:storage',warn);
     const show = () => setStarter(true);
     window.addEventListener('learnvanta:starter', show);
-    return () => window.removeEventListener('learnvanta:starter', show);
+    return () => {window.removeEventListener('learnvanta:starter', show);window.removeEventListener('learnvanta:storage',warn);};
   }, []);
+  if(storage)return <aside className="catalog-status" role="status">This browser could not save your changes. <button onClick={()=>storageWarning(false)}>Dismiss</button></aside>;
   if (offline) return <aside role="status" className="catalog-status">Signed out on this device. Server sign-out could not be confirmed.<button onClick={()=>setOffline(false)}>Dismiss</button></aside>;
   if (!starter) return null;
   return <aside role="status" className="catalog-status">
@@ -59,31 +62,11 @@ const App = () => (
               <Route path="/" element={<Home />} />
               <Route path="/classes" element={<Curriculum />} />
               <Route path="/videos" element={<VideosPage />} />
-              {/* Protected routes - require login */}
-              <Route
-                path="/history"
-                element={
-                  <ProtectedRoute requireAuth={true}>
-                    <WatchHistoryPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/favorites"
-                element={
-                  <ProtectedRoute requireAuth={true}>
-                    <FavoritesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/continue-watching"
-                element={
-                  <ProtectedRoute requireAuth={true}>
-                    <ContinueWatchingPage />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/practice" element={<PracticePage />} />
+              <Route path="/history" element={<StudyPage />} />
+              <Route path="/favorites" element={<StudyPage />} />
+              <Route path="/continue-watching" element={<StudyPage />} />
+              <Route path="/progress" element={<ProtectedRoute><StudyPage /></ProtectedRoute>} />
               <Route path="/class/:classId" element={<Curriculum />} />
               <Route path="/college" element={<Navigate to="/class/class-college" replace />} />
               <Route path="/subject/:subjectId" element={<Curriculum />} />
@@ -98,15 +81,8 @@ const App = () => (
                   </ProtectedRoute>
                 }
               />
-              <Route
-                path="/playlists"
-                element={
-                  <ProtectedRoute requireAuth={true}>
-                    <UserPlaylistsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/playlists" element={<UserPlaylistsPage />} />
+              <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage />} />
               <Route path="/forgot-password" element={<AuthPage />} />
