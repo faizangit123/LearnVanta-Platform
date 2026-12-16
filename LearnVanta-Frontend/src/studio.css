@@ -1,0 +1,131 @@
+:root {
+  --background:90 14% 97%;--foreground:200 12% 9%;--foreground-secondary:202 9% 32%;--foreground-muted:202 9% 38%;
+  --muted-foreground:var(--foreground-secondary);--background-secondary:120 6% 93%;--card:0 0% 100%;
+  --primary:202 13% 11%;--primary-foreground:0 0% 100%;--primary-hover:207 16% 18%;--primary-muted:150 7% 91%;
+  --ring:13 83% 46%;--accent:13 86% 40%;--accent-hover:14 88% 34%;--accent-muted:20 85% 93%;
+  --input:207 7% 77%;--border:205 9% 86%;--secondary:130 6% 92%;--secondary-hover:160 6% 88%;
+  --signal:#f45125;--ground:#f8f9f7;--book:DM,Arial,sans-serif;
+}
+.dark {
+  color-scheme:dark;--background:206 18% 8%;--background-secondary:201 14% 12%;--card:202 14% 12%;
+  --foreground:80 18% 96%;--foreground-secondary:200 9% 76%;--foreground-muted:195 11% 66%;
+  --muted-foreground:var(--foreground-secondary);--primary:80 18% 96%;--primary-muted:203 12% 22%;
+  --primary-foreground:205 16% 10%;--primary-hover:195 12% 89%;--accent:14 100% 69%;--accent-muted:20 25% 18%;
+  --input:203 10% 36%;--border:205 10% 22%;--secondary:205 13% 16%;--secondary-hover:203 12% 22%;--ground:#101417;
+}
+body {background:var(--ground);-webkit-font-smoothing:antialiased}
+.lv-top {background:var(--ground)}
+.lv-width {width:min(91%,82rem)}
+.lv-mark {font-size:1.38rem;font-weight:770;letter-spacing:-.06em;gap:.5rem}
+.lv-mark svg {width:1.97rem}
+.lv-top button,.lv-secret button,.clear-query {color:inherit}
+.lv-top nav a.active {text-decoration:none;font-weight:670}
+.lv-top nav.lv-desk>a.active:before {content:"";width:.4rem;height:.4rem;border-radius:50%;background:var(--signal)}
+.lv-top .ink-btn,.ink-btn,.lv-dialog .ink-btn {border-radius:3rem;min-height:2.57rem;font-size:.92rem}
+.lv-top .lv-tools {gap:.07rem}
+.lv-user {border:none}
+.lv-user>a:not(.ink-btn):hover,.lv-top nav a:hover {text-decoration:underline;text-underline-offset:.35rem}
+.atlas {min-height:39rem;height:clamp(40rem,calc(96svh - var(--lv-top)),61rem);position:relative;isolation:isolate;overflow:hidden;background:var(--ground);border-bottom:1px solid hsl(var(--border))}
+.atlas-intro {position:relative;margin:auto;text-align:center;padding:clamp(2.3rem,6.3vh,5rem) 1rem 0;pointer-events:none}
+.atlas h1 {font:610 clamp(3.6rem,min(8.5vw,12.5vh),8.35rem)/1 DM,sans-serif;letter-spacing:-.068em;animation:enter-title .62s cubic-bezier(.22,.8,.3,1) both}
+.atlas h1 span {color:var(--signal)}
+@keyframes enter-title {from{opacity:0;transform:translateY(15px)}}
+.atlas-intro p {font-size:clamp(.96rem,1.4vw,1.15rem);line-height:1.5;margin:.96rem auto 1.65rem;color:hsl(var(--foreground-secondary));letter-spacing:-.018em}
+.levels {display:inline-flex;align-items:center;gap:.26rem;padding:.3rem;border-radius:3rem;border:1px solid hsl(var(--border));background:hsl(var(--card));box-shadow:0 4px 12px #17201f06;pointer-events:auto}
+.levels button {font-size:.96rem;letter-spacing:-.022em;min-width:7.35rem;min-height:2.83rem;display:flex;align-items:center;justify-content:center;gap:.4rem;color:inherit;font-weight:580;border-radius:3rem;transition:background .24s,color .24s}
+.levels button:hover {background:hsl(var(--secondary))}
+.levels button[aria-pressed=true] {background:hsl(var(--foreground));color:var(--ground)}
+.plot {position:absolute;inset:40% 0 0;z-index:-1}
+.plot-canvas,.pins {position:absolute;inset:0}
+.plot-canvas {cursor:grab;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 22%,#000 81%,transparent 99%)}
+.plot-canvas:active {cursor:grabbing}
+.plot canvas {display:block;width:100%;height:100%}
+.pins {pointer-events:none}
+.pins a {position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;width:max-content;translate:-50% -100%;white-space:nowrap;justify-content:flex-end}
+.pins a:before {content:"";position:absolute;bottom:-.52rem;left:calc(50% - .52rem);width:1.04rem;height:1.04rem;background:var(--signal);border:.17rem solid white;border-radius:50%;box-shadow:0 0 0 .42rem #f451252c,0 2px 6px #15171b40;pointer-events:auto}
+.pins a:after {content:"";height:clamp(1.7rem,4.6vh,3.25rem);width:1px;background:var(--signal);flex-shrink:0}
+.pins span {pointer-events:auto;background:hsl(var(--card));color:hsl(var(--foreground));font-size:1rem;letter-spacing:-.024em;font-weight:600;padding:.8rem 1.15rem;line-height:1.25;box-shadow:0 6px 23px #1a20221c,0 2px 5px #1a20220c;border:1px solid hsl(var(--border));border-radius:.65rem;display:flex;align-items:center;gap:.85rem;transition:translate .25s,background .2s,color .2s}
+.pins a:is(:hover,:focus-visible) span {translate:0 -4px;background:hsl(var(--foreground));color:var(--ground)}
+.pins a:focus-visible span {outline:3px solid var(--signal)}
+.plot-tools,.skip-map {position:absolute;bottom:1.55rem;display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:550;color:hsl(var(--foreground-secondary))}
+.plot-tools {right:4.5%}
+.skip-map {left:4.5%;height:2.55rem}
+.plot-tools button {width:2.55rem;height:2.55rem;border-radius:50%;background:hsl(var(--card));border:1px solid hsl(var(--border));display:grid;place-items:center;color:hsl(var(--foreground))}
+.plot-tools svg {width:1rem}
+.plot-tools span {margin-right:.4rem}
+.plot-tools button:hover {background:hsl(var(--secondary))}
+.course-work {display:grid;grid-template-columns:1.03fr 1fr;gap:8%;align-items:start;padding:5.25rem 0 3rem;scroll-margin-top:var(--lv-top)}
+.topic-index h2,.syllabus-title h1,.lv-heading h2,.lv-form h1,.lv-dialog h2,.video-layout .video-page-title {font:590 clamp(2rem,3.1vw,3rem)/1.09 DM,sans-serif;letter-spacing:-.055em}
+.topic-index h2 {margin-bottom:2rem}
+.topic-index a,.next-problem,.practice>div {display:flex;align-items:center;gap:1.1rem}
+.topic-index a {border-top:1px solid hsl(var(--border));padding:1.6rem .3rem;font-size:1.32rem;letter-spacing:-.03em;font-weight:560}
+.topic-index small {font:500 .84rem monospace;color:hsl(var(--foreground-secondary))}
+.topic-index a svg {margin-left:auto;transition:translate .24s}
+.topic-index a:hover svg {translate:.24rem}
+.topic-index .index-link {font-size:.95rem;justify-content:start;gap:.6rem}
+.topic-index .index-link svg {margin:0}
+.practice {background:#171c1f;color:white;border-radius:1.3rem;padding:clamp(1.65rem,3vw,3.1rem);scroll-margin-top:calc(var(--lv-top) + 1.3rem)}
+.practice>div:first-child {font-size:.9rem;color:#f7f7f4;gap:.6rem;font-weight:610}
+.practice>div:first-child:before {content:"";display:block;background:var(--signal);width:.5rem;height:.5rem;border-radius:50%}
+.practice>div>span {margin-left:auto;font-size:.84rem;color:#bdc5c7;font-weight:450}
+.practice h2 {font-size:clamp(1.45rem,2.1vw,2rem);font-weight:510;line-height:1.25;margin:2.2rem 0 1.6rem}
+.practice .answers {gap:.65rem;flex-wrap:wrap}
+.answers button,.next-problem {color:white;font-size:1rem}
+.answers button {border:1px solid #ffffff50;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem .9rem;border-radius:.5rem;flex:1;white-space:nowrap}
+.answers button:enabled:hover {background:#ffffff17}
+.answers .correct {background:#1d543e;border-color:#62be94}
+.answers .incorrect {border-color:#f78567;background:#683420}
+.practice p {font-size:.97rem;color:#e1e5e6;line-height:1.55;margin-top:1.35rem}
+.next-problem {margin-top:1rem;gap:.6rem;font-weight:600;padding:.55rem 0}
+.lv-access {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2.2rem;background:radial-gradient(circle,hsl(var(--border)) .8px,transparent 1px) center/20px 20px,var(--ground);padding:2.4rem 1rem}
+.lv-access .lv-form-side {background:hsl(var(--card));width:min(100%,30rem);padding:clamp(1.45rem,4vw,3rem);border:1px solid hsl(var(--border));border-radius:1.35rem;gap:1.7rem;box-shadow:0 12px 36px #252a3008}
+.lv-form h1 {font-size:clamp(2.05rem,3.3vw,2.6rem)}
+.lv-form form .ink-btn {border-radius:.7rem}
+.lv-form a {text-decoration:underline;text-underline-offset:.2rem;font-size:.9rem}
+.syllabus .syllabus-banner {border-radius:0;display:flex;background:none;color:inherit;border-bottom:1px solid hsl(var(--border));padding:0 0 2rem;margin-bottom:0}
+.syllabus .syllabus-banner h1,.lesson-index h1 {font-size:clamp(2.3rem,5.8vw,4.8rem);margin:0}
+.syllabus .syllabus-banner p {color:hsl(var(--foreground-secondary))}
+.syllabus-banner:after {display:none}
+.syllabus-list .lv-row:first-child {border:0}
+.syllabus .lv-row b {font:500 .95rem monospace;color:hsl(var(--foreground-secondary))}
+.syllabus-list .lv-row:hover {background:hsl(var(--secondary))}
+.lesson-cover {width:100%;height:100%;display:block;background:radial-gradient(circle,#fff8 .4px,transparent .85px) 0 0/18px 18px,linear-gradient(125deg,#14181a,hsl(var(--tone) 17% 32%))}
+.credits {margin-top:1.4rem;font-size:.95rem}
+.credits a {text-decoration:underline;text-underline-offset:.22em}
+@media(max-width:860px){
+  .course-work {grid-template-columns:1fr;gap:2rem;padding:2.6rem 0}
+  .atlas {height:clamp(40rem,calc(90svh - var(--lv-top)),52rem)}
+  .plot {inset:40% 0 0}
+  .pins span {font-size:.86rem;gap:.4rem;padding:.7rem .85rem}
+}
+@media(max-width:650px){
+  .atlas-intro {padding-top:3.25rem}
+  .atlas h1 {font-size:clamp(2.6rem,12vw,4.6rem)}
+  .atlas-intro p {font-size:.95rem;max-width:21rem;margin:1rem auto 1.5rem}
+  .levels {width:100%;max-width:26rem;padding:.22rem;gap:0}
+  .levels button {width:25%;min-width:0;font-size:clamp(.74rem,3.36vw,.92rem);min-height:2.7rem}
+  .levels svg {display:none}
+  .plot {inset:40% 0 0}
+  .pins span {font-size:clamp(.71rem,3.4vw,.86rem);max-width:41vw;letter-spacing:-.014em;gap:.34rem;white-space:normal;padding:.64rem .66rem}
+  .pins a:after {height:2rem}
+  .pins svg {width:.86rem;flex:none}
+  .pins a:first-child span {translate:2%}
+  .pins a:last-child span {translate:-2%}
+  .pins:has(a:nth-child(3)) a span {padding:.65rem .47rem;gap:.15rem}
+  .pins:has(a:nth-child(3)) a:nth-child(2):after {height:2.25rem}
+  .plot-tools,.skip-map {bottom:1rem;font-size:.78rem}
+  .plot-tools {gap:.35rem}
+  .plot-tools span {display:none}
+  .practice>div>span {font-size:.78rem}
+  .practice>div:first-child {font-size:.8rem}
+  .topic-index a {font-size:1.12rem}
+  .lv-filters button {padding-inline:.5rem}
+}
+@media(max-width:380px){
+  .pins:has(a:nth-child(3)) svg {display:none}
+  .practice {padding:1.3rem}
+  .practice>div>span {max-width:8rem;text-align:right}
+}
+
+@media(max-width:650px){.plot{inset:33% 0 0}.atlas{height:clamp(36rem,calc(86svh - var(--lv-top)),48rem)}}
+@media(min-width:861px){.pins:has(a:nth-child(3)) a:nth-child(2):after{height:1.25rem}}

@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
 import {ArrowUpRight,ChevronRight} from 'lucide-react';
+import LessonCover from '../components/LessonCover';
 import {MainLayout} from '../components/layout';
 import {apiRequest} from '../config/api';
 import VideoResources from '../components/VideoResources';
@@ -38,7 +39,7 @@ export default function Curriculum(){
   const grade=parent?.class_ref;
   const type=chapterId?'video':subjectId||classId?'chapter':'class';
   return <MainLayout><div className="lv-width syllabus">
-    <nav aria-label="Breadcrumb"><Link to="/">Overview</Link>
+    <nav aria-label="Breadcrumb"><Link to="/">Explore</Link>
       {item&&<><ChevronRight/><Link to="/classes">Classes</Link></>}
       {grade?.name&&<><ChevronRight/><Link to={'/class/'+grade.id}>{grade.name}</Link></>}
     </nav>
@@ -50,7 +51,7 @@ export default function Curriculum(){
         </div>
         <div className="syllabus-list">
           {rows.map((row,i)=><Link className="lv-row" key={row.id} to={'/'+type+'/'+row.id}>
-            {chapterId?<div className="lv-thumb"><img src={row.thumbnail||'/placeholder.svg'} alt=""/></div>:<b>{String(i+1).padStart(2,'0')}</b>}
+            {chapterId?<div className="lv-thumb"><LessonCover video={row}/></div>:<b>{String(i+1).padStart(2,'0')}</b>}
             <div><h3>{row.name||row.title}</h3>{row.preview&&<p>{row.preview}</p>}
               <small>{chapterId?row.duration:subjectId||classId?label(row.videoCount,'lesson'):'View chapters'}</small></div>
             <ArrowUpRight/>

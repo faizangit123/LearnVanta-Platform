@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {Bookmark,Search,X} from 'lucide-react';
+import LessonCover from '../components/LessonCover';
 import {MainLayout} from '../components/layout';
 import {useAuth} from '../context/AuthContext';
 import {useAuthPrompt} from '../context/AuthPromptContext';
@@ -69,7 +70,7 @@ export default function VideosPage(){
     {!data?<p role="status">{error||'Loading lessons…'}</p>:!rows.length?<p>No matching lessons. Try another topic or level.</p>:
     <div className="lv-grid">{rows.map(v=><article key={v.id}>
       <Link to={'/video/'+v.id}>
-        <div className="lv-thumb"><img src={v.thumbnail||'/placeholder.svg'} alt="" loading="lazy"/><span>{v.duration}</span>
+        <div className="lv-thumb"><LessonCover video={v}/><span>{v.duration}</span>
           {!!positions.get(v.id)&&<progress value={positions.get(v.id)} max="100" aria-label="Lesson progress"/>}</div>
         <small>{v.className} · {v.chapterName}</small><h2>{v.title}</h2>
       </Link>
