@@ -155,7 +155,6 @@ export const AuthProvider = ({ children }) => {
   // ============================================
   // PREVENT WHITE SCREEN
   // ============================================
-  if (isLoading) return <p role="status" className="loading-screen">Opening your study space…</p>;
 
   return (
     <AuthContext.Provider value={value}>

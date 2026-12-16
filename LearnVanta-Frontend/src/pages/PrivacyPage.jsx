@@ -9,7 +9,7 @@ const PrivacyPage = () => {
           <div className="container">
             <div className="static-hero-content">
               <h1>Privacy Policy</h1>
-              <p>Last updated: January 2024</p>
+              <p>Last updated: December 2026</p>
             </div>
           </div>
         </section>
@@ -29,6 +29,9 @@ const PrivacyPage = () => {
 
               <div className="legal-section">
                 <h2>2. Information We Collect</h2>
+                <h3>Guest study and comments</h3>
+                <p>Guest history, playback position, saved lessons and playlists stay in this browser. Anyone using the same browser profile can see them. They do not move to your account when you sign in. You can remove individual entries or clear site data in your browser.</p>
+                <p>Lesson comments are sent to the server for teacher review. Approved comments appear publicly without a name. Avoid personal information. A local copy and removal key let you delete your comment from the same browser. Delete comments before clearing browser data if you want to remove them from the server.</p>
                 <h3>Personal Information</h3>
                 <p>We may collect personal information that you voluntarily provide to us when you:</p>
                 <ul>

@@ -27,6 +27,12 @@ void main(){
   vec2 bold=abs(fract(g/6.+.5)-.5)*6./aa;
   grid+=.34*(1.-smoothstep(.35,1.05,min(bold.x,bold.y)));
   vec3 col=mix(base,mix(vec3(.11,.14,.17),vec3(.8,.84,.9),night),grid*(.43+night*.11));
+  // Raking highlights and fine contour lines articulate the moving ridges.
+  float rim=pow(1.-abs(dot(n,normalize(vec3(0.,.67,.74)))),3.);
+  vec3 sheen=mix(vec3(.69,.8,.9),vec3(.45,.62,.86),night);
+  col=mix(col,sheen,.23*rim*(1.-grid));
+  float contour=stroke(fract(point.y*2.+.5)-.5,.45);
+  col=mix(col,mix(vec3(.18,.21,.22),vec3(.97),night),.19*contour);
   float trace=stroke(point.z-section,1.53);
   float minor=stroke(point.z-section-.085,.55);
   col=mix(col,vec3(1.,.285,.074),max(trace,minor*.48));
@@ -100,7 +106,7 @@ export function graph(canvas){
     },
     draw(state){
       const {night,level,time,section,angle,span,vertical}=state;
-      const rgb=night?[16,20,23]:[248,249,247];
+      const rgb=night?[16,20,23]:[255,255,255];
       const [r,g,b]=rgb.map(c=>c/255);
       gl.clearColor(r,g,b,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(color,r,g,b);

@@ -4,11 +4,10 @@ import {Bookmark,Search,X} from 'lucide-react';
 import LessonCover from '../components/LessonCover';
 import {MainLayout} from '../components/layout';
 import {useAuth} from '../context/AuthContext';
-import {useAuthPrompt} from '../context/AuthPromptContext';
 import {useWatchHistory} from '../hooks/useWatchHistory';
 import {useFavorites} from '../hooks/useFavorites';
 import {guestHistory} from '../services/guestProgress';
-import {apiRequest} from '../config/api';
+import {browse} from '../config/catalog';
 
 function seconds(video){
   return video.duration.split(':').reduce((t,n)=>60*t+Number(n),0);
@@ -19,7 +18,6 @@ export default function VideosPage(){
   const [data,setData]=useState(null);
   const [error,setError]=useState('');
   const {user}=useAuth();
-  const {showLoginPrompt}=useAuthPrompt();
   const {history}=useWatchHistory();
   const {toggleFavorite,isFavorite}=useFavorites();
   const positions=new Map((user?history:guestHistory()).map(h=>[h.videoId,h.progress]));
@@ -35,9 +33,7 @@ export default function VideosPage(){
   }
   useEffect(()=>{
     let active=true;
-    Promise.all([apiRequest('/content/videos/'),apiRequest('/content/classes/')])
-      .then(([videos,classes])=>{if(active)setData({videos,classes});})
-      .catch(()=>{if(active)setError('The lesson library is unavailable.');});
+    browse(get=>Promise.all([get('videos/'),get('classes/')]),([videos,classes])=>{if(active)setData({videos,classes});},()=>{if(active)setError('The lesson library is unavailable.');});
     return ()=>{active=false;};
   },[]);
   const rows=(data?.videos||[]).filter(v=>{
@@ -75,7 +71,7 @@ export default function VideosPage(){
         <small>{v.className} · {v.chapterName}</small><h2>{v.title}</h2>
       </Link>
       <button aria-label={(isFavorite(v.id)?'Unsave ':'Save ')+v.title} aria-pressed={isFavorite(v.id)}
-        onClick={()=>user?toggleFavorite(v):showLoginPrompt('favorites')}><Bookmark size={17} fill={isFavorite(v.id)?'currentColor':'none'}/></button>
+        onClick={()=>toggleFavorite(v)}><Bookmark size={17} fill={isFavorite(v.id)?'currentColor':'none'}/></button>
     </article>)}</div>}
   </div></MainLayout>;
 }

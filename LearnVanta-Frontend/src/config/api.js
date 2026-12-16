@@ -9,7 +9,7 @@ export const API_CONFIG = {
     ? 'http://localhost:8000'
     : 'https://learnvanta-platform.onrender.com')).replace(/\/+$/, '').replace(/(?:\/api(?:\/v1)?)?$/, '/api/v1'),
   useMock: false,
-  timeout: 30000,
+  timeout: 85000,
   apiPrefix: '',
 };
 
@@ -183,7 +183,7 @@ async function request(endpoint, options, catalog) {
     ...options.headers,
   };
   const controller = new AbortController();
-  const wait = catalog ? 4500 : endpoint === "/auth/logout/" ? 7000 : API_CONFIG.timeout;
+  const wait = endpoint === "/auth/logout/" ? 12000 : API_CONFIG.timeout;
   const timer = setTimeout(() => controller.abort(), wait);
   try {
     const response = await fetch(getApiUrl(endpoint), {...options, headers, signal: controller.signal});

@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { MainLayout } from "../components/layout";
 import VideoPlayer from "../components/VideoPlayer";
 import VideoResources from "../components/VideoResources";
+import Discussion from '../components/Discussion';
 import VideoNotes from "../components/VideoNotes";
 import VideoSidebar from "../components/VideoSidebar";
 import AddToPlaylistModal from "../components/AddToPlaylistModal";
@@ -11,7 +12,7 @@ import { useWatchHistory } from "../hooks/useWatchHistory";
 import { useWatchProgress } from "../hooks/useWatchProgress";
 import { useMiniPlayer } from "../context/MiniPlayerContext";
 import { useAuth } from "../context/AuthContext";
-import { useAuthPrompt } from "../context/AuthPromptContext";
+import {browse} from '../config/catalog';
 import { apiRequest } from "../config/api";
 
 // Icons
@@ -133,23 +134,23 @@ const VideoPage = () => {
     setPending(true);
     setCurrentVideoTime(0);
     setSuggestions([]);
-    apiRequest('/content/videos/' + videoId + '/')
-      .then(data => {
+    let chapter;
+    browse(get=>get('videos/'+videoId+'/'),data=>{
         if (!active) return;
+        setPending(false);
         setVideo({...data, videoType: data.video_type, videoUrl: data.video_url});
         setChapter(data.chapter);
+        setSubject(data.subject);setClassData(data.class_data);
+        if(chapter===data.chapter.id)return;
+        chapter=data.chapter.id;
         setResources([]);
         apiRequest('/resources/chapters/' + data.chapter.id + '/').then(rows => {
           if (active) setResources(rows.map(r => ({...r, url: r.file_url})));
         }).catch(() => {});
-        setSubject(data.subject);
-        setClassData(data.class_data);
-        apiRequest('/content/videos/?subject=' + data.subject.id).then(rows => {
-          if (active) setSuggestions(rows.filter(item => item.id !== videoId));
-        }).catch(() => {});
-      })
-      .catch(() => { if (active) setVideo(null); })
-      .finally(() => { if (active) setPending(false); });
+        browse(get=>get('videos/?subject='+data.subject.id),rows=>{
+          if(active&&data.chapter.id===chapter)setSuggestions(rows.filter(item=>item.id!==videoId));
+        },()=>{});
+      },()=>{if(active){setVideo(null);setPending(false);}});
     return () => { active = false; };
   }, [videoId]);
 
@@ -158,16 +159,16 @@ const VideoPage = () => {
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const videoPlayerRef = useRef(null);
 
-  const { isAuthenticated } = useAuth();
-  const { showLoginPrompt } = useAuthPrompt();
+  const { isAuthenticated,isLoading:checkingAccount } = useAuth();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { addToHistory } = useWatchHistory();
+  const visited=useRef(null);
   const { progress, status: saveStatus, isLoading: loadingProgress, updateProgress, forceUpdateProgress } = useWatchProgress(videoId);
   const { openMiniPlayer } = useMiniPlayer();
   const isVideoFavorite = isFavorite(videoId);
 
   const handleToggleFavorite = async () => {
-  if (!isAuthenticated) return showLoginPrompt("favorites");
+
   if (!video || !chapter) return;
 
   await toggleFavorite({
@@ -180,8 +181,11 @@ const VideoPage = () => {
 };
 
   useEffect(() => {
-    if (video?.id === videoId) addToHistory(video);
-  }, [video, videoId, addToHistory]);
+    if (!checkingAccount && video?.id === videoId && visited.current!==videoId) {
+      visited.current=videoId;
+      addToHistory(video);
+    }
+  }, [video, videoId, addToHistory,checkingAccount]);
 
   const handleVideoTimeUpdate = (currentTime, duration, force = false) => {
     if (!Number.isFinite(duration) || duration <= 0) return;
@@ -220,7 +224,7 @@ const VideoPage = () => {
       if (e.name !== 'AbortError') window.prompt("Copy lesson link", location.href);
     }
   };
-  if (pending || loadingProgress) return <MainLayout><p role="status" className="loading-screen">Loading lesson…</p></MainLayout>;
+  if (pending || loadingProgress || checkingAccount) return <MainLayout><p role="status" className="loading-screen">Loading lesson…</p></MainLayout>;
   if (!video || !chapter || !subject || !classData) {
     return (
       <MainLayout>
@@ -274,6 +278,7 @@ const VideoPage = () => {
 
                />
               <div className="lv-progress"><progress max="100" value={progress.percentage} aria-label="Lesson progress"/><span>{progress.percentage}% · {saveStatus==="device"?"On this device":saveStatus==="unavailable"?"Sync unavailable":"Lesson progress"}</span></div>
+              {!isAuthenticated&&<Link className="sync-link" to="/login" state={{from:{pathname:'/video/'+videoId}}}>Sign in to sync progress and save notes</Link>}
               {/* Video Info */}
               <div className="video-info">
                 <div className="video-tags-row">
@@ -296,7 +301,7 @@ const VideoPage = () => {
                     </span>
                     <span className="stat-item">
                       <CalendarIcon />
-                      {new Date(video.published_at).toLocaleDateString()}
+                      {video.published_at?new Date(video.published_at).toLocaleDateString():video.duration}
                     </span>
                     <span className="stat-item">
                       <ClockIcon />
@@ -329,10 +334,7 @@ const VideoPage = () => {
                     <button 
                       className="action-btn"
                       onClick={() => {
-                        if (!isAuthenticated) {
-                          showLoginPrompt("playlists");
-                          return;
-                        }
+
                         setShowPlaylistModal(true);
                       }}
                       title="Add to playlist"
@@ -355,6 +357,7 @@ const VideoPage = () => {
               {/* Resources Section */}
                 <VideoResources resources={resources} />
 
+                <Discussion key={videoId} videoId={videoId}/>
                 {/* Notes Section */}
                 <VideoNotes
                   videoId={videoId}

@@ -1,10 +1,5 @@
 #!/bin/sh
 set -eu
-if [ -n "${LEARNVANTA_IMPORT_URL:-}" ]; then
-  python transfer.py
-  export DATABASE_URL="$LEARNVANTA_IMPORT_URL"
-  unset LEARNVANTA_IMPORT_URL
-fi
 python manage.py migrate --noinput
 python manage.py seed_data
 python manage.py create_admin

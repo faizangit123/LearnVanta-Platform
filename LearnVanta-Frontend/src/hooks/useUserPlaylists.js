@@ -1,13 +1,9 @@
-/**
- * Personal User Playlists Hook
- *
- * Manages user-created playlists using Django REST API.
- * Mock code is kept only for non-critical UI helpers.
- * Production always uses real backend.
- */
+// Guest lists keep only lesson IDs and browser-local metadata.
 
 import { useState, useCallback, useEffect } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import {browse} from '../config/catalog';
+import {localPlaylist} from "../services/guestProgress";
 import { apiRequest } from "../config/api.js";
 // Only used for UI preview, not data source
 
@@ -57,6 +53,7 @@ const normalizePlaylist = (playlist) => ({
 export const useUserPlaylists = () => {
   const { isAuthenticated } = useAuth();
 
+  const send=isAuthenticated?apiRequest:localPlaylist;
   const [playlists, setPlaylists] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -69,23 +66,25 @@ export const useUserPlaylists = () => {
   // - API calls without token
 
   const loadPlaylists = useCallback(async () => {
-    if (!isAuthenticated) {
-      setPlaylists([]);
-      return;
-    }
+
 
     setIsLoading(true);
     try {
-      const data = await apiRequest(USER_PLAYLIST_ENDPOINTS.list);
+      const data = await send(USER_PLAYLIST_ENDPOINTS.list);
       const normalized = (data || []).map(normalizePlaylist);
       setPlaylists(normalized);
+      if(!isAuthenticated&&normalized.length){
+        browse(get=>get('videos/'),videos=>setPlaylists(lists=>lists.map(list=>({
+          ...list,videos:list.videoIds.map(id=>videos.find(v=>v.id===id)).filter(Boolean)
+        }))),()=>{});
+      }
     } catch (error) {
       console.error("Failed to load user playlists:", error);
       setPlaylists([]);
     } finally {
       setIsLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated,send]);
 
 
  useEffect(() => {
@@ -100,9 +99,9 @@ export const useUserPlaylists = () => {
 
 const createPlaylist = useCallback(
   async ({ title, description = "" }) => {
-    if (!isAuthenticated || !title?.trim()) return null;
+    if (!title?.trim()) return null;
 
-    const newPlaylist = await apiRequest(
+    const newPlaylist = await send(
       USER_PLAYLIST_ENDPOINTS.list,
       {
         method: "POST",
@@ -117,7 +116,7 @@ const createPlaylist = useCallback(
     setPlaylists((prev) => [normalized, ...prev]);
     return normalized;
   },
-  [isAuthenticated]
+  [send]
 );
 
 
@@ -126,13 +125,13 @@ const createPlaylist = useCallback(
   // ============================================
 
   const updatePlaylist = useCallback(async (id, fields) => {
-    const data = await apiRequest(USER_PLAYLIST_ENDPOINTS.detail(id), {
+    const data = await send(USER_PLAYLIST_ENDPOINTS.detail(id), {
       method: "PATCH", body: JSON.stringify(fields),
     });
     const updated = normalizePlaylist(data);
-    setPlaylists(prev => prev.map(p => p.id === id ? updated : p));
+    setPlaylists(prev => prev.map(p => p.id === id ? {...updated,videos:updated.videos.length?updated.videos:p.videos} : p));
     return updated;
-  }, []);
+  }, [send]);
 
   // ============================================
   // DELETE PLAYLIST
@@ -140,9 +139,9 @@ const createPlaylist = useCallback(
 
   const deletePlaylist = useCallback(
     async (playlistId) => {
-      if (!isAuthenticated) return false;
 
-      await apiRequest(
+
+      await send(
         USER_PLAYLIST_ENDPOINTS.detail(playlistId),
         { method: "DELETE" }
       );
@@ -152,7 +151,7 @@ const createPlaylist = useCallback(
       );
       return true;
     },
-    [isAuthenticated]
+    [send]
   );
 
   // ============================================
@@ -161,9 +160,9 @@ const createPlaylist = useCallback(
 
   const addVideoToPlaylist = useCallback(
     async (playlistId, videoId) => {
-      if (!isAuthenticated) return false;
 
-      await apiRequest(
+
+      await send(
         USER_PLAYLIST_ENDPOINTS.addVideo(playlistId),
         {
           method: "POST",
@@ -174,7 +173,7 @@ const createPlaylist = useCallback(
       await loadPlaylists();
       return true;
     },
-    [loadPlaylists, isAuthenticated]
+    [loadPlaylists,send]
   );
 
   // ============================================
@@ -183,9 +182,9 @@ const createPlaylist = useCallback(
 
   const removeVideoFromPlaylist = useCallback(
     async (playlistId, videoId) => {
-      if (!isAuthenticated) return false;
 
-      await apiRequest(
+
+      await send(
         USER_PLAYLIST_ENDPOINTS.removeVideo(playlistId),
         {
           method: "POST",
@@ -196,7 +195,7 @@ const createPlaylist = useCallback(
       await loadPlaylists();
       return true;
     },
-    [loadPlaylists, isAuthenticated]
+    [loadPlaylists,send]
   );
 
   // ============================================
@@ -205,9 +204,9 @@ const createPlaylist = useCallback(
 
   const reorderVideos = useCallback(
     async (playlistId, newVideoIds) => {
-      if (!isAuthenticated) return false;
 
-      await apiRequest(
+
+      await send(
         USER_PLAYLIST_ENDPOINTS.reorder(playlistId),
         {
           method: "POST",
@@ -218,7 +217,7 @@ const createPlaylist = useCallback(
       await loadPlaylists();
       return true;
     },
-    [loadPlaylists, isAuthenticated]
+    [loadPlaylists,send]
   );
 
   // ============================================

@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useAuthPrompt } from "../context/AuthPromptContext.jsx";
 import { useUserPlaylists } from "../hooks/useUserPlaylists.js";
 
 // Icons
@@ -30,8 +28,6 @@ const PlaylistIcon = () => (
 );
 
 const AddToPlaylistModal = ({ isOpen, onClose, video }) => {
-  const { isAuthenticated } = useAuth();
-  const { showLoginPrompt } = useAuthPrompt();
   const { 
     playlists, 
     createPlaylist, 
@@ -54,10 +50,7 @@ const AddToPlaylistModal = ({ isOpen, onClose, video }) => {
   };
 
   const handleTogglePlaylist = async (playlistId) => {
-  if (!isAuthenticated) {
-    showLoginPrompt("playlists");
-    return;
-  }
+
 
   if (isVideoInPlaylist(playlistId, video.id)) {
     await removeVideoFromPlaylist(playlistId, video.id);
@@ -324,7 +317,7 @@ const AddToPlaylistModal = ({ isOpen, onClose, video }) => {
                 const isInPlaylist = isVideoInPlaylist(playlist.id, video?.id);
                 return (
                   <button
-                    key={playlist.id}
+                    key={playlist.id} aria-pressed={isInPlaylist}
                     style={{
                       ...styles.playlistItem,
                       ...(isInPlaylist ? styles.playlistItemActive : {}),
@@ -339,9 +332,9 @@ const AddToPlaylistModal = ({ isOpen, onClose, video }) => {
                     >
                       {isInPlaylist && <CheckIcon />}
                     </div>
-                    <span style={styles.playlistName}>{playlist.title}</span>
+                    <span style={styles.playlistName}>{playlist.name}</span>
                     <span style={styles.videoCount}>
-                      {playlist.videoIds.length} videos
+                      {playlist.videoIds.length} lesson{playlist.videoIds.length===1?'':'s'}
                     </span>
                   </button>
                 );
@@ -403,10 +396,7 @@ const AddToPlaylistModal = ({ isOpen, onClose, video }) => {
             <button
               style={styles.newPlaylistBtn}
               onClick={() => {
-                if (!isAuthenticated) {
-                  showLoginPrompt("playlists");
-                  return;
-                }
+
                 setShowNewForm(true);
               }}
             >

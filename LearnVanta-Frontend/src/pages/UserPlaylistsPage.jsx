@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { MainLayout } from "../components/layout";
-import { useAuth } from "../context/AuthContext.jsx";
+import {useAuth} from "../context/AuthContext";
 import { useUserPlaylists } from "../hooks/useUserPlaylists.js";
 import VideoCard from "../components/VideoCard.jsx";
 
@@ -46,7 +46,6 @@ const CloseIcon = () => (
 );
 
 const UserPlaylistsPage = () => {
-  const { isAuthenticated } = useAuth();
   const { 
     playlists, 
     createPlaylist, 
@@ -56,6 +55,7 @@ const UserPlaylistsPage = () => {
     removeVideoFromPlaylist 
   } = useUserPlaylists();
   
+  const {user}=useAuth();
   const [selectedPlaylistId, setSelectedPlaylistId] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingPlaylist, setEditingPlaylist] = useState(null);
@@ -383,23 +383,6 @@ const UserPlaylistsPage = () => {
     },
   };
 
-  if (!isAuthenticated) {
-    return (
-      <MainLayout>
-        <section className="section" style={{ paddingTop: "8rem", textAlign: "center" }}>
-          <div className="container">
-            <h1 style={{ marginBottom: "1rem" }}>My Playlists</h1>
-            <p style={{ color: "hsl(var(--foreground-secondary))", marginBottom: "1.5rem" }}>
-              Please log in to create and manage your personal playlists.
-            </p>
-            <Link to="/login" className="btn btn-primary btn-md">
-              Log In
-            </Link>
-          </div>
-        </section>
-      </MainLayout>
-    );
-  }
 
   return (
     <MainLayout>
@@ -413,7 +396,8 @@ const UserPlaylistsPage = () => {
                   <PlaylistIcon />
                 </div>
                 <div>
-                  <h1 style={styles.title}>My Playlists</h1>
+                  <h1 style={styles.title}>My playlists</h1>
+                  {!user&&<p className="local-tip">Saved in this browser.</p>}
                   <p style={styles.subtitle}>
                     {playlists.length} playlist{playlists.length !== 1 ? "s" : ""}
                   </p>

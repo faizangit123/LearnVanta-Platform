@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {apiRequest} from '../config/api';
+import {useEffect,useState} from 'react';
 import {Link,Navigate,useLocation,useSearchParams} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,Eye,EyeOff,LoaderCircle} from 'lucide-react';
 import {useAuth} from '../context/AuthContext';
@@ -21,6 +22,13 @@ function AccountForm({location}){
   const {login,signup,user}=useAuth();
   const [show,reveal]=useState(false);
   const [busy,setBusy]=useState(false);
+  const [slow,setSlow]=useState(false);
+  useEffect(()=>{apiRequest('/content/classes/').catch(()=>{});},[]);
+  useEffect(()=>{
+    if(!busy){setSlow(false);return;}
+    const timer=setTimeout(()=>setSlow(true),2600);
+    return ()=>clearTimeout(timer);
+  },[busy]);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
   const [resend,setResend]=useState('');
@@ -80,7 +88,8 @@ function AccountForm({location}){
             {!signIn && <label>Confirm password<input type={secret} name="confirmPassword" autoComplete="new-password" required placeholder="Repeat your password"/></label>}
           </>}
           {signIn && <Link to="/forgot-password" state={location.state}>Forgot password?</Link>}
-          <button type="submit" className="ink-btn" disabled={busy}>{busy?<LoaderCircle size={19} className="animate-spin"/>:<>{action} <ArrowRight size={18}/></>}</button>
+          {slow&&<p role="status">Connecting to the study server… This can take about a minute after a quiet period.</p>}
+          <button type="submit" className="ink-btn" disabled={busy}>{busy?<LoaderCircle aria-label="Connecting" size={19} className="animate-spin"/>:<>{action} <ArrowRight size={18}/></>}</button>
         </form>}
         {error && <p role="alert">{error}</p>}
         {resend && <button className="lv-resend" onClick={sendAgain} disabled={busy}>Resend verification link</button>}
