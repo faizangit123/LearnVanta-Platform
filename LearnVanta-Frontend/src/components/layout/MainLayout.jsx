@@ -11,7 +11,7 @@ const MainLayout = ({ children, hideFooter = false }) => {
     },
     main: {
       flex: 1,
-      paddingTop: '4rem',
+      paddingTop: 'var(--lv-top)',
     },
   };
 

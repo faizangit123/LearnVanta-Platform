@@ -13,7 +13,7 @@ for (const width of [320, 375, 768, 1180, 1366]) {
     for (const [path, target] of [
       ['/', 'main a[href^="/video/"]'],
       ['/classes','main a[href="/class/class-11"]'],
-      ['/class/class-11','main a[href="/subject/math-11"]'],
+      ['/class/class-11','main a[href="/chapter/ch-math11-sets"]'],
       ['/subject/math-11','main a[href^="/chapter/"]'],
       ['/chapter/ch-math11-sets','main a[href="/video/vid-math11-1"]'],
       ['/videos','main a[href^="/video/"]'],
@@ -24,8 +24,10 @@ for (const width of [320, 375, 768, 1180, 1366]) {
       await expect(page.locator(target).first(),path).toBeVisible();
       await expect(page.locator('.catalog-status')).toHaveCount(0);
       if (path === '/') {
-        await page.getByRole('button',{name:'Physics',exact:true}).click();
-        await expect(page.locator('.lesson-caption').first()).toContainText('Physics');
+        await page.getByRole('button',{name:'College',exact:true}).click();
+        await expect(page.locator('.lesson-results .lv-row').first()).toContainText('College');
+        await expect(page.locator('.lv-courses a')).toHaveCount(4);
+        await expect(page.locator('main')).not.toContainText(/physics|chemistry/i);
         await page.getByRole('button',{name:'All',exact:true}).click();
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => window.scrollTo(0,0));
@@ -89,5 +91,72 @@ test('a learner can sign up, save a lesson and find their notes again', async ({
   for (const path of ['/favorites','/history']) {
     await page.goto(path);
     await expect(page.locator('main a[href="/video/vid-math11-1"]').first()).toBeVisible();
+  }
+});
+
+test('stopping a lesson saves the timestamp for guests and signed-in learners', async ({page}) => {
+  await page.addInitScript(() => {
+    window.YT = {
+      PlayerState:{PLAYING:1,PAUSED:2,ENDED:0},
+      Player:class {
+        constructor(frame,{events}){
+          window.reportPause=seconds=>events.onStateChange({data:2,target:{getDuration:()=>200,getCurrentTime:()=>seconds}});
+        }
+        destroy(){delete window.reportPause;}
+      }
+    };
+  });
+  const lesson='/video/vid-math11-1';
+  const visitAndPause=async seconds=>{
+    await page.goto(lesson);
+    await page.waitForFunction(()=>!!window.reportPause);
+    await page.evaluate(t=>window.reportPause(t),seconds);
+    await expect(page.locator('.lv-progress')).toContainText(seconds/2+'%');
+  };
+  await visitAndPause(46);
+  await page.reload();
+  await expect(page.locator('iframe[src*="start=46"]')).toBeVisible();
+  await page.goto('/register');
+  const email=randomUUID()+'@example.com',password=randomUUID()+'aB3!';
+  for(const [field,value] of Object.entries({name:'Test learner',email,password,confirmPassword:password})) await page.locator('[name="'+field+'"]').fill(value);
+  await page.getByRole('button',{name:'Create account',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Account menu'})).toBeVisible();
+  const synced=page.waitForResponse(r=>r.url().includes('/progress/') && r.request().method()==='POST' && r.ok());
+  await visitAndPause(80);
+  await synced;
+  await page.reload();
+  await expect(page.locator('iframe[src*="start=80"]')).toBeVisible();
+  await page.getByRole('button',{name:'Account menu'}).click();
+  const signedOut=page.waitForResponse(r=>r.url().includes('/logout/')&&r.ok());
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await signedOut;
+  await page.goto('/notes');
+  await expect(page).toHaveURL(/login/);
+  await page.locator('[name="email"]').fill(email);
+  await page.locator('[name="password"]').fill(password);
+  await page.locator('form button[type="submit"]').click();
+  await expect(page).toHaveURL(/notes/);
+});
+
+test('maths levels, interactive surface and responsive account screens',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await expect(page.getByRole('button',{name:'Play animation'})).toBeVisible();
+  await page.getByRole('slider').press('ArrowRight');
+  await expect(page.getByRole('slider')).toHaveValue('4');
+  for(const level of ['10','11','12','college']){
+    await page.goto('/class/class-'+level);
+    await expect(page.locator('.syllabus-list a').first()).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/chemistry|physics|undefined/i);
+  }
+  for(const width of [375,1366]){
+    await page.setViewportSize({width,height:844});
+    for(const path of ['login','register','forgot-password','reset-password','verify-email','videos','class/class-10']){
+      await page.goto('/'+path);
+      await expect(page.locator('h1').first()).toBeVisible();
+      await page.evaluate(()=>document.fonts.ready);
+      expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),path).toBeLessThanOrEqual(1);
+      if(['login','register','videos','class/class-10'].includes(path)) await page.screenshot({path:info.outputPath(path.replace('/','-')+width+'.png'),animations:'disabled'});
+    }
   }
 });

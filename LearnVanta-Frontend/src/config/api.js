@@ -183,7 +183,8 @@ async function request(endpoint, options, catalog) {
     ...options.headers,
   };
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), catalog ? 4500 : endpoint === "/auth/profile/" && !options.method ? 7500 : API_CONFIG.timeout);
+  const wait = catalog ? 4500 : endpoint === "/auth/logout/" ? 7000 : API_CONFIG.timeout;
+  const timer = setTimeout(() => controller.abort(), wait);
   try {
     const response = await fetch(getApiUrl(endpoint), {...options, headers, signal: controller.signal});
     if (response.status === 204) return {success: true};
@@ -210,7 +211,7 @@ async function request(endpoint, options, catalog) {
         return result;
       }
     }
-    if (error.name === 'AbortError' || error instanceof TypeError || error.status >= 500) {
+    if (error.name === 'AbortError' || error instanceof TypeError || (error.status >= 500 && error.status !== 503)) {
       throw new Error('The learning server is unavailable. Please try again shortly.');
     }
     throw error;

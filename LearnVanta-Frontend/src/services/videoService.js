@@ -70,14 +70,9 @@ export const clearWatchHistory = async () => {
 // WATCH PROGRESS
 // ============================================
 
-export const getWatchProgress = async (videoId) => {
-  try {
-    const data = await apiRequest(`/userdata/progress/${videoId}/`);
-    return normalizeProgress(data);
-  } catch {
-    return { currentTime: 0, duration: 0, percentage: 0 };
-  }
-};
+export const getWatchProgress = async videoId => normalizeProgress(
+  await apiRequest("/userdata/progress/" + videoId + "/")
+);
 
 export const updateWatchProgress = async (videoId, currentTime, duration, keepalive = false) => {
   const data = await apiRequest(`/userdata/progress/${videoId}/`, {

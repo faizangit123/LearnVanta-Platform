@@ -73,7 +73,7 @@ const url = video.videoUrl || video.video_url;
             const report = () => {
               const seconds = event.target.getCurrentTime();
               const duration = event.target.getDuration();
-              if (alive && duration > 0) callback.current?.(seconds, duration);
+              if (alive && duration > 0) callback.current?.(event.data === YT.PlayerState.ENDED ? duration : seconds, duration, event.data !== YT.PlayerState.PLAYING);
             };
             if (event.data === YT.PlayerState.PLAYING) timer = setInterval(report, 1000);
             if ([YT.PlayerState.PAUSED, YT.PlayerState.ENDED].includes(event.data)) report();
@@ -132,7 +132,7 @@ const url = video.videoUrl || video.video_url;
   if (type === "direct" && url) {
     return (
       <div className="video-player-wrapper video-player-with-shortcuts" onMouseEnter={() => setShowShortcuts(true)} onMouseLeave={() => setShowShortcuts(false)}>
-        <video ref={videoRef} className="video-html5" controls poster={video.thumbnail} onError={() => setHasError(true)} onLoadedMetadata={handleLoadedMetadata} onTimeUpdate={handleTimeUpdate}>
+        <video ref={videoRef} className="video-html5" controls poster={video.thumbnail} onError={() => setHasError(true)} onLoadedMetadata={handleLoadedMetadata} onTimeUpdate={handleTimeUpdate} onPause={e=>onTimeUpdate?.(e.currentTarget.currentTime,e.currentTarget.duration,true)} onEnded={e=>onTimeUpdate?.(e.currentTarget.duration,e.currentTarget.duration,true)}>
           <source src={url} type="video/mp4" /><source src={url} type="video/webm" />
         </video>
         <ShortcutsOverlay isVisible={showShortcuts} />

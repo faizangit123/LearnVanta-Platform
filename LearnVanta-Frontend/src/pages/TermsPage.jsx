@@ -30,8 +30,7 @@ const TermsPage = () => {
                 <h2>2. Description of Services</h2>
                 <p>
                   LearnVanta provides online educational video content, study materials, and
-                  learning resources primarily focused on Mathematics and related subjects for 
-                  students from Class 8 to College level.
+                  maths resources for Class 10, Class 11, Class 12 and college.
                 </p>
               </div>
 

@@ -1,4 +1,6 @@
 from django.db import transaction
+from django.core.mail import send_mail
+from rest_framework.exceptions import APIException
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAdminUser
 from rest_framework import status, generics
@@ -20,6 +22,22 @@ from .serializers import (
 from activities.models import ActivityLog
 
 User = get_user_model()
+
+
+class MailUnavailable(APIException):
+    status_code = 503
+    default_detail = "We couldn't send the email. Please try again later."
+
+
+def deliver(**kwargs):
+    # Let the surrounding transaction roll back if the provider rejects mail.
+    try:
+        sent = send_mail(**kwargs)
+    except Exception as exc:
+        raise MailUnavailable() from exc
+    if not sent:
+        raise MailUnavailable()
+
 
 # ============================================
 # LOGIN
@@ -89,10 +107,9 @@ def register_view(request):
         user.save()
         message = 'Account created. You can login now (dev mode — email auto-verified).'
     else:
-        from django.core.mail import send_mail
         frontend_url = settings.FRONTEND_URL
         verification_url = f"{frontend_url}/verify-email?token={token}"
-        send_mail(
+        deliver(
             subject="Verify your LearnVanta account",
             message=f"Click the link below to verify your account:\n\n{verification_url}",
             from_email=settings.DEFAULT_FROM_EMAIL,
@@ -118,11 +135,12 @@ def register_view(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@transaction.atomic
 def verify_email_view(request):
     token = request.data.get('token')
 
     try:
-        verification = EmailVerificationToken.objects.get(token=token, used=False)
+        verification = EmailVerificationToken.objects.select_for_update().get(token=token, used=False)
     except EmailVerificationToken.DoesNotExist:
         return Response({'detail': 'Invalid or expired token'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -130,7 +148,7 @@ def verify_email_view(request):
         return Response({'detail': 'Token has expired'}, status=status.HTTP_400_BAD_REQUEST)
 
     verification.user.email_verified = True
-    verification.user.save()
+    verification.user.save(update_fields=['email_verified'])
     verification.used = True
     verification.save()
 
@@ -160,10 +178,9 @@ def resend_verification_view(request):
         expires_at=timezone.now() + timedelta(hours=24)
     )
 
-    from django.core.mail import send_mail
     frontend_url = settings.FRONTEND_URL
     verification_url = f"{frontend_url}/verify-email?token={token}"
-    send_mail(
+    deliver(
         subject="Verify your LearnVanta account",
         message=f"Click the link below to verify your account:\n\n{verification_url}",
         from_email=settings.DEFAULT_FROM_EMAIL,
@@ -180,6 +197,7 @@ def resend_verification_view(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@transaction.atomic
 def password_reset_view(request):
     serializer = PasswordResetSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -196,10 +214,9 @@ def password_reset_view(request):
         expires_at=timezone.now() + timedelta(hours=1)
     )
 
-    from django.core.mail import send_mail
     frontend_url = settings.FRONTEND_URL
     reset_url = f"{frontend_url}/reset-password?token={token}"
-    send_mail(
+    deliver(
         subject="Reset your LearnVanta password",
         message=f"Click the link below to reset your password:\n\n{reset_url}",
         from_email=settings.DEFAULT_FROM_EMAIL,
@@ -245,10 +262,7 @@ def password_reset_confirm_view(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
-    try:
-        request.user.auth_token.delete()
-    except Exception:
-        pass
+    Token.objects.filter(user=request.user).delete()
     return Response({'success': True})
 
 # ============================================

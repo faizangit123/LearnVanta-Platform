@@ -1,6 +1,6 @@
 # LearnVanta
 
-A video study workspace with starter lessons for Classes 11 and 12. Find a lesson by class, subject and chapter, write a note while watching, then return to your last playback position.
+A single-teacher maths classroom for Class 10, Class 11, Class 12 and college. Explore a live parametric surface, browse chapters and jump from a timestamped note straight back into a lesson.
 
 **[Open LearnVanta](https://learn-vanta-platform.vercel.app/)** · [Backend guide](Django-backend/README.md) · [API testing guide](Django-backend/API_TESTING_GUIDE.md)
 
@@ -8,7 +8,7 @@ A video study workspace with starter lessons for Classes 11 and 12. Find a lesso
 
 ## What you can do
 
-- **Study** with embedded YouTube lessons, search and subject filters.
+- **Study** with embedded YouTube lessons, search and filters for level, runtime and progress.
 - **Organize** favorites, playlists and notes by video or chapter.
 - **Resume** a lesson from your watch history and track progress.
 - **Manage** the curriculum, resources and user activity through the admin tools.
@@ -18,6 +18,8 @@ A video study workspace with starter lessons for Classes 11 and 12. Find a lesso
 
 <img src="docs/previews/phone.png" alt="LearnVanta phone layout" width="30%" />
 <img src="docs/previews/tablet-dark.png" alt="LearnVanta tablet layout in dark mode" width="62%" />
+
+<img src="docs/previews/sign-in.png" alt="LearnVanta sign-in screen" width="94%" />
 
 </details>
 
@@ -76,18 +78,20 @@ The [development Compose file](Django-backend/docker-compose.yml) starts Postgre
 
 ## Catalog, accounts and media
 
-The starter catalog contains 16 public YouTube embeds in 11 chapters. The links point to the original publishers. No videos are bundled or rehosted. The seed command skips populated catalogs. Migration 0002 replaces known broken starter links only where the original lesson metadata matches.
+The starter catalog contains 12 public demo videos in nine maths chapters. The sample videos come from their original channels. Replace these examples with the teacher’s YouTube lessons through the teacher dashboard. The backend seed source is [maths.json](Django-backend/content/maths.json). Keep the public [offline catalog](LearnVanta-Frontend/src/config/starter.json) in sync when changing demos. No videos are bundled or rehosted. The seed command skips populated catalogs. Migration 0002 replaces known broken starter links only where the original lesson metadata matches.
 
-The client accepts a server origin or an address ending in `/api/v1`. When public catalog requests time out or the API is unavailable, the site identifies the read-only starter catalog and offers a retry. Personal data and writes always use Django. The starter catalog does not include user data.
+The client accepts a server origin or an address ending in `/api/v1`. When public catalog requests time out or the API is unavailable, the site identifies the read-only starter catalog and offers a retry. Guests can resume their most recent 50 videos in the same browser. Account progress, personal notes and playlists use Django. The starter catalog does not include user data.
 
 For production use a persistent database, a stable private `SECRET_KEY`, `DEBUG=False`, a verified sender in `DEFAULT_FROM_EMAIL` and a configured `SENDGRID_API_KEY` or an alternative Django email backend. Set `FRONTEND_URL` to the deployed site and configure additional trusted origins through `CORS_ALLOWED_ORIGINS` if needed. Configure persistent storage and a media server for uploaded files. Run migrations before starting the app and check `/api/health/`.
 
+The [Render configuration](render.yaml) references an existing database by name. Configure a persistent database and verified email provider before accepting real students. The free database is temporary. Keep all credentials in Render.
+
 ## Browser checks
 
-The suite checks widths of 320, 375, 768, 1180 and 1366 pixels, including a tablet in dark mode. Use a separate development database. The browser suite creates disposable learners and tests sign-up, library navigation, notes, favorites, history, playlists, profile changes and the read-only catalog. The tests block external media requests and check the YouTube iframe URL. They do not test streaming or external email delivery.
+The suite checks widths of 320, 375, 768, 1180 and 1366 pixels, including a tablet in dark mode. Use a separate development database. The browser suite creates disposable learners and tests sign-up, login, logout, guest and account resume, library navigation, notes, favorites, history, playlists, profile changes and the read-only catalog. The tests block external media requests and check the YouTube iframe URL. They do not test streaming or external email delivery.
 
 1. In the backend folder, configure `DEBUG=True`, `ALLOWED_HOSTS=127.0.0.1,localhost` and `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5181`. Migrate and seed the test database.
-2. Start `python manage.py runserver 127.0.0.1:8013`.
+2. Start `python manage.py runserver 127.0.0.1:8014`.
 3. In the frontend folder, run `npm ci`, `npx playwright install chromium` and `npm run test:e2e`. Set `LEARN_BROWSER=msedge` to use an installed copy of Microsoft Edge.
 
 ## Checks and troubleshooting
@@ -96,6 +100,6 @@ The suite checks widths of 320, 375, 768, 1180 and 1366 pixels, including a tabl
 - If a database table is missing, inspect `python manage.py showmigrations` and apply pending migrations with `python manage.py migrate`.
 - From the frontend directory, run `npm run build` to check the production bundle.
 
-The interface uses self-hosted Plus Jakarta Sans under the [SIL Open Font License](LearnVanta-Frontend/public/plus-jakarta-sans-LICENSE.txt).
+The interface uses self-hosted [DM Sans](LearnVanta-Frontend/public/dm-sans-LICENSE.txt) and [Newsreader](LearnVanta-Frontend/public/newsreader-LICENSE.txt) under the SIL Open Font License.
 
 Lessons use embedded YouTube videos. The videos remain the work of their respective creators.

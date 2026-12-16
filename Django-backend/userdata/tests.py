@@ -123,3 +123,17 @@ class LearnerTests(APITestCase):
             self.client.force_authenticate(self.user)
             self.assertEqual(len(self.client.get(base + "chapters/" + self.first.chapter_id + "/").data), 1)
             self.assertEqual(self.client.delete(base + str(result.data["id"]) + "/").status_code, 403)
+
+    def test_maths_levels_and_legacy_content_filter(self):
+        from content.models import Class, Subject, Chapter
+        base = "/api/v1/content/"
+        levels = self.client.get(base + "classes/").data
+        self.assertEqual([row["name"] for row in levels], ["Class 10", "Class 11", "Class 12", "College"])
+        school = Class.objects.get(pk="class-10")
+        other = Subject.objects.create(id="unrelated", name="Physics", class_ref=school)
+        chapter = Chapter.objects.create(id="legacy", name="Old topic", subject=other)
+        Video.objects.create(id="legacy", title="Motion", chapter=chapter, duration="2:00")
+        videos = self.client.get(base + "videos/").data
+        self.assertEqual({v["className"] for v in videos}, {row["name"] for row in levels})
+        self.assertEqual({v["subjectName"] for v in videos}, {"Mathematics"})
+        self.assertEqual(self.client.get(base + "videos/legacy/").status_code, 404)

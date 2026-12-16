@@ -19,7 +19,7 @@ class ClassSerializer(serializers.ModelSerializer):
         return int(grade) if grade.isdigit() else grade
 
     def get_subjectCount(self, obj):
-        return obj.subjects.filter(is_active=True).count()
+        return obj.subjects.filter(is_active=True, name__in=("Maths", "Mathematics")).count()
 
     class Meta:
         model = Class
@@ -59,10 +59,10 @@ class SubjectSerializer(serializers.ModelSerializer):
         ]
 
     def get_chapterCount(self, obj):
-        return obj.chapters.count()
+        return obj.chapters.filter(is_active=True).count()
 
     def get_videoCount(self, obj):
-        return Video.objects.filter(chapter__subject=obj).count()
+        return Video.objects.filter(chapter__subject=obj, chapter__is_active=True, is_active=True).count()
 
 class ChapterSerializer(serializers.ModelSerializer):
     subjectId = serializers.CharField(source="subject_id", read_only=True)
@@ -80,7 +80,7 @@ class ChapterSerializer(serializers.ModelSerializer):
         ]
 
     def get_videoCount(self, obj):
-        return Video.objects.filter(chapter=obj).count()
+        return Video.objects.filter(chapter=obj, is_active=True).count()
     
 # ===========================
 # VIDEO SERIALIZERS
