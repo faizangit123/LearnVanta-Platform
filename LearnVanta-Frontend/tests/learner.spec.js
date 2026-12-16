@@ -160,3 +160,34 @@ test('maths levels, interactive surface and responsive account screens',async({p
     }
   }
 });
+
+for(const mode of ['normal','fallback']){
+  test('ribbon rotation, tracing and reset with '+mode+' graphics',async({page})=>{
+    if(mode==='fallback') await page.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        return type==='webgl2'?null:original.call(this,type,...args);
+      };
+    });
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('/');
+    const stage=page.locator('.ribbon-stage');
+    if(mode==='fallback')await expect(stage).toHaveAttribute('data-renderer','canvas');
+    const snapshot=()=>page.locator('.ribbon canvas').screenshot();
+    await page.evaluate(()=>document.fonts.ready);
+    const first=await snapshot();
+    await stage.press('ArrowLeft');
+    await expect.poll(async()=>first.equals(await snapshot())).toBe(false);
+    await page.getByRole('button',{name:'Trace the edge'}).click();
+    await expect(page.locator('h1')).toContainText('one edge.');
+    await page.getByRole('slider').press('ArrowRight');
+    await expect(page.locator('h1')).toContainText('two edges.');
+    await page.getByRole('button',{name:'Reset view'}).click();
+    await expect(page.getByRole('slider')).toHaveValue('3');
+    await page.getByRole('button',{name:'Close',exact:true}).click();
+    await expect(page.locator('h1')).toContainText('See maths');
+    await page.getByRole('button',{name:'Play animation'}).click();
+    const moving=await snapshot();
+    await expect.poll(async()=>moving.equals(await snapshot())).toBe(false);
+  });
+}

@@ -19,7 +19,7 @@ body :focus-visible {outline:3px solid hsl(var(--primary));outline-offset:3px}
 h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}
 .lv-width{width:min(90%,78rem);margin-inline:auto}
 .lv-top{position:fixed;inset:0 0 auto;background:hsl(var(--background));border-bottom:1px solid hsl(var(--border));z-index:50}
-.lv-bar,.lv-desk,.lv-mark,.lv-tools,.lv-menu a,.lv-top button,.lv-search,.lv-footer>div,.lv-footer nav,.lv-heading,.lv-heading a,.lv-tabs,.lv-actions,.lv-actions span,.lv-filters,.experiment-controls,.back-link{display:flex;align-items:center}
+.lv-bar,.lv-desk,.lv-mark,.lv-tools,.lv-menu a,.lv-top button,.lv-search,.lv-footer>div,.lv-footer nav,.lv-heading,.lv-heading a,.lv-tabs,.lv-filters,.back-link{display:flex;align-items:center}
 .lv-bar,.lv-heading,.lv-footer>div{justify-content:space-between}
 .lv-bar{height:var(--lv-top);font-size:.9375rem;font-weight:520}
 .lv-mark{gap:.48rem;font-size:1.42rem;font-weight:750;letter-spacing:-.063em}
@@ -29,7 +29,7 @@ h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}
 .lv-top nav a{display:flex;align-items:center;color:hsl(var(--foreground-secondary))}
 .lv-top nav a.active,.lv-top nav a:hover,.lv-top button:hover{color:hsl(var(--primary));text-decoration:underline;text-underline-offset:.5rem}
 .lv-tools{gap:.25rem}
-.lv-tools>button,.lv-secret button,.experiment button{justify-content:center;width:2.65rem;height:2.65rem;border-radius:50%}
+.lv-tools>button,.lv-secret button{justify-content:center;width:2.65rem;height:2.65rem;border-radius:50%}
 .lv-tools>button:hover,.lv-secret button:hover{background:hsl(var(--secondary))}
 .lv-tools>button svg{width:1.2rem}
 .lv-user{border-left:1px solid hsl(var(--border));padding-left:1.25rem;margin-left:.7rem;gap:1.15rem}
@@ -46,28 +46,6 @@ h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}
 .lv-footer>div{padding-block:2.8rem;gap:1.5rem;flex-wrap:wrap}
 .lv-footer nav{gap:1.4rem;flex-wrap:wrap;font-size:.92rem}
 .lv-footer small,.lv-home small{color:hsl(var(--foreground-secondary));font-size:.9rem}
-.lv-home{padding-top:2rem}
-.lv-board{
-  position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;grid-template-columns:46% 54%;
-  background:radial-gradient(ellipse 56% 97% at 71% 38%,#20584d,transparent 96%),linear-gradient(120deg,#0c342f,#092723 84%);
-  color:#fffdf5;border-radius:1.2rem;
-}
-.lv-board::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#d1efdc0c 1px,transparent 1px),linear-gradient(90deg,#d1efdc0c 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(95deg,transparent,#000 70%)}
-.lv-board :focus-visible {outline-color:#ecc284}
-.lv-lead{padding:clamp(2.25rem,4.4vw,4.5rem) 0 clamp(2.25rem,4.4vw,4.5rem) clamp(2rem,4.6vw,4.5rem);animation:appear .52s ease-out}
-.lv-label{font-weight:550;text-transform:uppercase;letter-spacing:.14em;font-size:.73rem;color:#d4e7da;white-space:pre-wrap}
-.lv-lead h1{font:420 clamp(3rem,5.8vw,5.35rem)/.98 var(--book);letter-spacing:-.043em;margin:2.2rem 0 2rem;text-wrap:pretty}
-.lv-lead em{color:#e8c489;font-weight:375}
-.lv-actions{gap:1.4rem}
-.lv-actions .ink-btn{background:#fffaf0;color:#0a302a;min-height:3rem;padding-inline:1.42rem}
-.lv-actions span{gap:.48rem;font-size:.9rem;color:#ddeae2;font-variant-numeric:tabular-nums}
-.experiment{position:relative;padding:1rem 1.5rem 1rem 0}
-.experiment>svg{display:block;width:100%;touch-action:pan-y;cursor:grab}
-.experiment>svg:active{cursor:grabbing}
-.experiment-controls{position:absolute;bottom:3.3%;right:6%;gap:.05rem;font-size:.78rem;letter-spacing:.012em;color:#d3e5da}
-.experiment button{display:grid;place-items:center;color:inherit}
-.experiment button:hover{background:#fff1}
-.experiment button svg{width:15px;height:15px}
 .lv-section{margin-top:clamp(2.25rem,4vw,3.75rem)}
 .lv-heading{gap:1rem;margin-bottom:1.35rem;flex-wrap:wrap}
 .lv-heading h2,.lv-form h1,.lv-dialog h2{font:500 clamp(1.95rem,2.85vw,2.62rem)/1.1 var(--book);letter-spacing:-.04em}
@@ -76,18 +54,11 @@ h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}
 .lv-tabs button,.lv-filters button{min-height:2.35rem;padding:.45rem 1.15rem;font-weight:550;font-size:.9rem;color:hsl(var(--foreground-secondary))}
 .lv-tabs [aria-pressed=true]{border-radius:.45rem;background:hsl(var(--card));box-shadow:0 1px 5px #0518121c;color:hsl(var(--foreground))}
 .lv-courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
-.lv-courses a{padding:1.65rem;position:relative;isolation:isolate;overflow:hidden;border-radius:1rem;background:#dee9e3;color:#0c3c33;animation:appear .34s ease-out}
-.lv-courses a:nth-child(3n+2){background:#efe5d4;color:#603911}
-.lv-courses a:nth-child(3n){background:#e3e5f2;color:#2d3560}
-.dark .lv-courses a{background:#153c35;color:#cceadc}
-.dark .lv-courses a:nth-child(3n+2){background:#3e3324;color:#f0d3a6}
-.dark .lv-courses a:nth-child(3n){background:#262d45;color:#d7defa}
+.lv-courses a{position:relative;isolation:isolate;overflow:hidden;animation:appear .34s ease-out}
 .lv-courses h3{font-size:clamp(1.23rem,1.8vw,1.65rem);font-weight:600;margin-bottom:.1rem}
 .lv-courses small{color:inherit;display:block}
 .lv-courses a>div>svg{display:block;margin-top:1.25rem;transition:translate .24s}
 .lv-courses a:hover>div>svg,.lv-row:hover>svg{translate:.35rem 0}
-.subject-figure{width:39%;position:absolute;right:2%;top:50%;translate:0 -50%;z-index:-1;transition:transform .8s cubic-bezier(.25,.8,.3,1)}
-.lv-courses a:hover .subject-figure{transform:rotate(28deg) scale(1.07)}
 .lv-filters{gap:.5rem;flex-wrap:wrap;margin-bottom:1.3rem}
 .lv-filters button{border:1px solid hsl(var(--border));border-radius:2rem}
 .lv-filters [aria-pressed=true]{background:hsl(var(--foreground));color:hsl(var(--background))}
@@ -100,11 +71,6 @@ h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}
 .lv-thumb progress{position:absolute;inset:auto 0 0;width:100%;height:.3rem;accent-color:#ffce78}
 @keyframes appear{from{opacity:0;transform:translateY(.55rem)}}
 .lv-access{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100svh;padding:1rem}
-.lv-access .lv-board{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:clamp(1.5rem,4vw,4rem);background-color:#082e29}
-.lv-access .lv-mark svg{color:#f2cd91}
-.lv-access .experiment{width:100%;padding:0}
-.lv-access .experiment-controls{right:1%;bottom:-2%}
-.lv-access .lv-board h2{font:430 clamp(2.3rem,3.4vw,3.8rem)/1.1 var(--book);letter-spacing:-.04em;margin-top:.9rem}
 .lv-form-side{width:min(84%,26.5rem);margin:0 auto;display:flex;flex-direction:column;padding:2rem 0 3rem;gap:2.1rem}
 .back-link{gap:.45rem;font-size:.9rem;color:hsl(var(--foreground-secondary))}
 .lv-form{margin-block:auto;animation:appear .38s ease-out}
@@ -151,24 +117,11 @@ main .btn-rounded{border-radius:.6rem}
  .lv-drawer{display:grid;top:100%;right:2%;width:min(96%,24rem);padding:1rem 1.4rem;max-height:calc(100dvh - var(--lv-top));overflow-y:auto}
  .lv-drawer hr{border:0;border-top:1px solid hsl(var(--border));margin:.4rem 0}
  .lv-courses{gap:.8rem}
- .lv-courses a{padding:1.15rem}
- .subject-figure{width:34%;right:0;top:65%}
  .lv-courses small{font-size:.82rem}
- .lv-lead h1{margin:1.55rem 0}
- .lv-label{font-size:.66rem;letter-spacing:.1em}
- .experiment-controls{bottom:0}
 }
 @media(max-width:820px){
  .lv-access{display:block;padding:0}
- .lv-access .lv-board{border-radius:0;padding:1.35rem 6%}
- .lv-access .lv-board>div{display:none}
  .lv-form-side{padding-top:1.4rem;width:min(89%,28rem)}
- .lv-lead{padding-left:1.65rem}
- .lv-lead h1{font-size:2.9rem}
- .lv-actions{gap:.9rem}
- .lv-actions .ink-btn{padding-inline:1rem}
- .lv-courses a{padding:1rem}
- .subject-figure{width:5.1rem;top:auto;bottom:0;translate:0}
 }
 @media(max-width:700px){
  :root{--lv-top:4.05rem}
@@ -177,22 +130,11 @@ main .btn-rounded{border-radius:.6rem}
  .lv-mark svg{width:1.6rem}
  .lv-tools{gap:0}
  .lv-tools>button{width:2.45rem}
- .lv-home{padding-top:1rem}
- .lv-board{display:flex;flex-direction:column;align-items:stretch;border-radius:.9rem}
- .lv-lead{padding:1.85rem 1.45rem 0}
- .lv-lead h1{font-size:clamp(2.55rem,11.7vw,3.95rem);margin:1.4rem 0 1.2rem}
- .lv-label{font-size:.62rem;letter-spacing:.08em}
- .lv-actions .ink-btn{font-size:.9rem;min-height:2.72rem}
- .lv-actions span{font-size:.85rem}
- .experiment{padding:1rem .45rem 1.7rem;width:min(100%,27rem);align-self:center}
- .experiment-controls{bottom:.15rem;font-size:.72rem;right:3%}
  .lv-heading{gap:.65rem;margin-bottom:1rem}
  .lv-heading h2{font-size:1.8rem}
  .lv-tabs button{padding:.35rem .75rem;font-size:.82rem}
  .lv-courses{grid-template-columns:1fr}
- .lv-courses a{padding:1.2rem 1.35rem}
  .lv-courses a>div>svg{margin-top:.7rem;width:1.2rem}
- .subject-figure{height:96%;width:auto;right:1%;bottom:2%}
  .lv-filters{gap:.4rem}
  .lv-filters button{font-size:.8rem;padding-inline:.7rem;min-height:2.65rem}
  .lv-row{grid-template-columns:6rem 1fr;gap:.8rem;padding-block:1rem}
@@ -206,12 +148,6 @@ main .btn-rounded{border-radius:.6rem}
 }
 @media(max-width:370px){
  .lv-bar .lv-mark{font-size:1.12rem}
- .lv-lead{padding:1.5rem 1rem 0}
- .lv-actions{gap:.62rem}
- .lv-actions .ink-btn{padding:.65rem}
- .lv-label{font-size:.55rem}
- .lv-courses a{padding:1rem}
- .subject-figure{width:36%}
 }
 @media(pointer:coarse){.video-thumbnail button{opacity:1!important}}
 @media(prefers-reduced-motion:reduce){
@@ -219,20 +155,9 @@ main .btn-rounded{border-radius:.6rem}
 }
 
 .lv-courses{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
-.lv-courses a{padding:1.4rem 1.3rem}
-.lv-courses a:nth-child(4){background:#f1e1dc;color:#6c3627}
-.dark .lv-courses a:nth-child(4){background:#412922;color:#fad1c5}
 .lv-courses h3{font-family:var(--book);font-weight:550;font-size:1.7rem;line-height:1.1;margin:.25rem 0 .35rem}
 .lv-courses small{font-size:.8rem}
-.subject-figure{top:auto;bottom:8%;width:38%;translate:0;right:2%}
 .lv-courses a>div>svg{margin-top:1.8rem}
-.experiment canvas{display:block;aspect-ratio:680/420;width:100%;height:auto;cursor:grab;touch-action:pan-y}
-.experiment canvas:active{cursor:grabbing}
-.experiment{padding:0 1.5rem 2.25rem 0}
-.experiment-controls{bottom:1%;left:0;right:1.5rem;justify-content:center;gap:.6rem;font-variant-numeric:tabular-nums}
-.experiment-controls label{display:flex;align-items:center;gap:.7rem}
-.experiment-controls input{appearance:auto;accent-color:#ecc78d;width:7rem;height:2rem;cursor:ew-resize}
-.lv-access .experiment-controls{bottom:-2rem}
 .syllabus{max-width:60rem;padding-block:2rem 5rem}
 .syllabus nav{display:flex;gap:.7rem;align-items:center;color:hsl(var(--primary));font-size:.9rem;flex-wrap:wrap}
 .syllabus nav svg{width:1rem}
@@ -249,23 +174,18 @@ main .btn-rounded{border-radius:.6rem}
 .lv-about a{margin-top:2rem}
 @media(max-width:1140px){
  .lv-courses{grid-template-columns:repeat(2,minmax(0,1fr))}
- .subject-figure{width:35%;height:85%;right:3%}
 }
 @media(max-width:700px){
  .lv-courses{gap:.7rem}
- .lv-courses a{padding:1.1rem}
- .subject-figure{height:auto;width:42%;bottom:0}
  .lv-courses h3{font-size:1.46rem}
  .lv-courses small{font-size:.73rem}
  .lv-courses a>div>svg{margin-top:1.55rem}
- .experiment{padding:0 .2rem 2.4rem}
- .experiment-controls{right:0}
  .syllabus .lv-row{gap:.85rem}
  .syllabus-title{margin-top:2rem}
 }
 @media(max-width:365px){.lv-courses a{padding:.8rem}.lv-courses small{font-size:.67rem}}
 
-.syllabus-banner{padding:clamp(1.75rem,4vw,3.4rem);color:#fffaf0;border-radius:1rem;background:radial-gradient(ellipse at right bottom,#327568,transparent 60%),#0c342f;position:relative;overflow:hidden;isolation:isolate;align-items:center}
+.syllabus-banner{padding:clamp(1.75rem,4vw,3.4rem);border-radius:1rem;position:relative;overflow:hidden;isolation:isolate;align-items:center}
 .syllabus-banner::after{content:"";position:absolute;z-index:-1;width:34%;aspect-ratio:1;right:8%;top:-64%;border-radius:50%;transform:skew(-34deg);background:repeating-radial-gradient(closest-side,transparent 1px 5px,#e6c68355 6px,transparent 7px)}
 .syllabus-banner h1{margin-top:.24em;font-size:clamp(2rem,4vw,4.3rem);max-width:75%}
 .syllabus .syllabus-banner p{color:#ffdfa7}
@@ -303,5 +223,4 @@ main .btn-rounded{border-radius:.6rem}
  .syllabus-banner::after{width:64%;top:-41%;right:-16%}
  .syllabus .lv-row{padding-inline:0}
  .lv-grid{gap:1.6rem}
- .experiment{margin-top:.7rem}
 }

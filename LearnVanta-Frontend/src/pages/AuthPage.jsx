@@ -65,7 +65,7 @@ function AccountForm({location}){
   }
   const secret=show?'text':'password';
   return <main className="lv-access">
-    <aside className="lv-board"><Mark/><Curve/><div><p className="lv-label">Mathematics &nbsp; / &nbsp; Geometry</p><h2>Parametric surfaces</h2></div></aside>
+    <aside className="account-art"><Mark/><Curve compact/><div className="account-copy"><h2>Geometry <em>in motion.</em></h2></div></aside>
     <section className="lv-form-side">
       <Link to="/" className="back-link"><ArrowLeft size={17}/> Back to lessons</Link>
       <div className="lv-form">

@@ -1,91 +1,128 @@
 import {useEffect,useRef,useState} from 'react';
-import {Pause,Play,RotateCcw} from 'lucide-react';
+import {Pause,Play,RotateCcw,Move3D,ScanLine,X} from 'lucide-react';
+import {surface,paper,fit} from './ribbon';
 
-const TAU = Math.PI * 2;
-// A toroidal surface with a travelling harmonic along its centre line.
-// Draw successive cross sections in depth order, using their inclinations for colour.
-function paint(ctx,phase,turn,frequency) {
-  const rings=[];
-  const {sin,cos}=Math;
-  const lean=.74+.14*cos(phase*.44);
-  const count=ctx.canvas.width<680?124:184;
-  for(let j=0;j<count;j++){
-    const u=TAU*j/count;
-    const h=frequency*u+phase;
-    const R=143+22*cos(h);
-    const r=51+14*sin(h+.65);
-    const cx=R*cos(u+turn), cy=R*sin(u+turn), cz=70*sin(h);
-    const z=cy*sin(lean)+cz*cos(lean);
-    const scale=1.1*900/(900-z);
-    const y=cy*cos(lean)-cz*sin(lean);
-    const a=Math.atan2(y,cx);
-    const shine=(cos(h+u+.7)+1)/2;
-    rings.push({x:cx*scale,y:y*scale,z,r:r*scale,angle:a+.45*cos(h),shine});
-  }
-  ctx.clearRect(0,0,680,420);
-  ctx.save();
-  ctx.translate(340,196);
-  ctx.scale(1.02,.83);
-  ctx.rotate(-.22);
-  for(const m of rings.sort((l,r)=>l.z-r.z)){
-    const k=Math.min(1,Math.max(0,.5+m.z/390));
-    ctx.beginPath();
-    ctx.ellipse(m.x,m.y,m.r,m.r*.68,m.angle,0,TAU);
-    ctx.fillStyle='rgba(5,34,31,.20)';
-    ctx.fill();
-    ctx.lineWidth=.75+1.05*k;
-    ctx.strokeStyle='hsla('+(32+13*m.shine)+',83%,'+(51+26*m.shine+12*k)+'%,'+(.46+.5*k)+')';
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-export default function Curve(){
-  const ref=useRef(null);
-  const phase=useRef(1);
-  const turn=useRef(.15);
-  const drag=useRef(null);
-  const [moving,setMoving]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [frequency,setFrequency]=useState(3);
+export default function Curve({compact=false,onTrace}){
+  const holder=useRef(null);
+  const [turns,setTurns]=useState(3);
+  const [paused,setPaused]=useState(()=>matchMedia('(prefers-reduced-motion:reduce)').matches);
+  const [study,setStudy]=useState(false);
+  const view=useRef({reset:0});
   useEffect(()=>{
-    const canvas=ref.current;
-    const ctx=canvas.getContext('2d');
-    let frame,last=0,visible=true;
-    const draw=now=>{
-      if(moving && !drag.current) phase.current+=Math.min(50,now-last)*.00036;
-      last=now;
-      paint(ctx,phase.current,turn.current,frequency);
+    const host=holder.current;
+    const motion=matchMedia('(prefers-reduced-motion:reduce)');
+    let frame,renderer,canvas,visible=true,slow=false,stamp=0;
+    const state={yaw:-.21,pitch:.87,phase:.64,trace:-1,turns:3};
+    let x=state.yaw,y=state.pitch,drag,reset=0,time=0;
+    let width=0,height=0;
+    const resize=()=>{
+      const dpr=Math.min(devicePixelRatio,slow?1:1.8,1400/host.clientWidth);
+      width=Math.round(host.clientWidth*dpr);
+      height=Math.round(host.clientHeight*dpr);
+      draw();
     };
-    const step=now=>{
-      if(!visible) return;
-      if(now-last>32) draw(now);
-      frame=requestAnimationFrame(step);
+    function draw(){
+      if(!width||!height||!visible||document.hidden)return;
+      if(width!==canvas.width||height!==canvas.height){
+        canvas.width=width;canvas.height=height;
+      }
+      fit(state,width/height);
+      renderer.draw(state);
+    }
+    function install(fallback){
+      renderer?.dispose();
+      canvas=document.createElement('canvas');
+      if(!fallback)renderer=surface(canvas);
+      if(!renderer||fallback){
+        canvas=document.createElement('canvas');
+        renderer=paper(canvas);slow=true;
+      }
+      canvas.addEventListener('webglcontextlost',()=>install(true),{once:true});
+      host.replaceChildren(canvas);
+      host.dataset.renderer=slow?'canvas':'webgl';
+      resize();
+    }
+    function animate(now){
+      frame=0;
+      if(!visible||document.hidden)return;
+      const props=view.current;
+      const playing=props.playing&&!drag;
+      if(now-stamp<(slow?58:22)){
+        frame=requestAnimationFrame(animate);
+        return;
+      }
+      const dt=Math.min(.06,(now-stamp)/1000);
+      stamp=now;
+      if(reset!==props.reset){
+        reset=props.reset;x=-.21;y=.87;time=0;
+      }
+      if(playing)time+=dt;
+      const mix=motion.matches?1:1-Math.exp(-dt*11);
+      const yaw=x+.18*Math.sin(time*.39), pitch=y+.055*Math.sin(time*.53);
+      state.yaw+=(yaw-state.yaw)*mix;
+      state.pitch+=(pitch-state.pitch)*mix;
+      state.phase=.64+time*.15;
+      state.turns=props.turns;
+      state.trace=props.study?time*1.62:-1;
+      draw();
+      if(playing||Math.abs(yaw-state.yaw)+Math.abs(pitch-state.pitch)>.001)wake();
+    }
+    function wake(){
+      if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(animate);
+    }
+    view.current.wake=wake;
+    install(false);
+    const observer=new ResizeObserver(resize);
+    observer.observe(host);
+    const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake();});
+    intersection.observe(host);
+    const down=e=>{
+      if(e.button!==0)return;
+      host.setPointerCapture(e.pointerId);
+      drag={x:e.clientX,y:e.clientY,a:x,b:y};
     };
-    const observer=new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;
-      cancelAnimationFrame(frame);
-      if(visible && moving) frame=requestAnimationFrame(step);
-    });
-    observer.observe(canvas);
-    const resize=new ResizeObserver(()=>{
-      const ratio=Math.min(2,devicePixelRatio)*canvas.clientWidth/680;
-      canvas.width=Math.round(680*ratio);canvas.height=Math.round(420*ratio);
-      ctx.setTransform(ratio,0,0,ratio,0,0);
-      draw(performance.now());
-    });
-    resize.observe(canvas);
-    return ()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();};
-  },[frequency,moving]);
-  const render=()=>paint(ref.current.getContext('2d'),phase.current,turn.current,frequency);
-  return <div className="experiment">
-    <canvas ref={ref} width="680" height="420" role="img" aria-label="Rotating mathematical surface. Drag to turn it or change the number of waves below."
-      onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,t:turn.current};}}
-      onPointerMove={e=>{if(drag.current){turn.current=drag.current.t+(e.clientX-drag.current.x)*.012;render();}}}
-      onLostPointerCapture={()=>{drag.current=null;}}/>
-    <div className="experiment-controls">
-      <button aria-label={moving?'Pause animation':'Play animation'} onClick={()=>setMoving(!moving)}>{moving?<Pause/>:<Play/>}</button>
-      <label>Waves <input aria-label="Number of waves" type="range" min="1" max="6" value={frequency} onChange={e=>setFrequency(+e.target.value)}/>{frequency}</label>
-      <button aria-label="Reset surface" onClick={()=>{phase.current=1;turn.current=.15;setFrequency(3);render();}}><RotateCcw/></button>
+    const move=e=>{
+      if(!drag)return;
+      x=drag.a+(e.clientX-drag.x)*.008;
+      y=drag.b+(e.clientY-drag.y)*.008;
+      wake();
+    };
+    const end=()=>{drag=null;wake();};
+    const keys=e=>{
+      if(!e.key.startsWith('Arrow'))return;
+      e.preventDefault();
+      x+=e.key==='ArrowLeft'?-.17:e.key==='ArrowRight'?.17:0;
+      y+=e.key==='ArrowDown'?.17:e.key==='ArrowUp'?-.17:0;
+      wake();
+    };
+    const change=()=>setPaused(motion.matches);
+    motion.addEventListener('change',change);
+    document.addEventListener('visibilitychange',wake);
+    const listeners={pointerdown:down,pointermove:move,lostpointercapture:end,keydown:keys};
+    for(const [type,fn] of Object.entries(listeners))host.addEventListener(type,fn);
+    return ()=>{
+      for(const [type,fn] of Object.entries(listeners))host.removeEventListener(type,fn);
+      observer.disconnect();intersection.disconnect();
+      document.removeEventListener('visibilitychange',wake);
+      motion.removeEventListener('change',change);
+      cancelAnimationFrame(frame);renderer.dispose();host.replaceChildren();
+    };
+  },[]);
+  useEffect(()=>{
+    Object.assign(view.current,{turns,study,playing:!paused});
+    view.current.wake();
+  },[turns,study,paused]);
+  return <div className={'ribbon'+(compact?' ribbon-small':'')}>
+    <div className="orbit" aria-hidden="true"><i/><i/></div>
+    <div ref={holder} tabIndex={0} role="img" aria-label={'3D strip with '+turns+' half-turns. Drag or use arrow keys to rotate.'} className="ribbon-stage"/>
+    {!compact&&<button className="trace" aria-expanded={study} onClick={()=>{setStudy(!study);onTrace(!study?turns:null);}}>
+      {study?<X/>:<ScanLine/>}{study?'Close':'Trace the edge'}
+    </button>}
+    {!compact&&!study&&<small className="drag-hint"><Move3D/>Drag to rotate</small>}
+    <div className="ribbon-controls">
+      <button aria-label={paused?'Play animation':'Pause animation'} onClick={()=>setPaused(!paused)}>{paused?<Play/>:<Pause/>}</button>
+      <label>Half-turns <input type="range" min="0" max="6" value={turns} onChange={e=>{const value=Number(e.target.value);setTurns(value);if(study)onTrace(value);}}/><b>{turns}</b></label>
+      <button aria-label="Reset view" onClick={()=>{setTurns(3);if(study)onTrace(3);view.current.reset++;view.current.wake();}}><RotateCcw/></button>
     </div>
   </div>;
 }

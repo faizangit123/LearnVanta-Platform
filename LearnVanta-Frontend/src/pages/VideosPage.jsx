@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {Bookmark,Search,X} from 'lucide-react';
+import LessonCover from '../components/LessonCover';
 import {MainLayout} from '../components/layout';
 import {useAuth} from '../context/AuthContext';
 import {useAuthPrompt} from '../context/AuthPromptContext';
@@ -53,7 +54,7 @@ export default function VideosPage(){
   if(order==='long') rows.sort((a,b)=>seconds(b)-seconds(a));
   if(order==='views') rows.sort((a,b)=>b.views-a.views);
   return <MainLayout><div className="lv-width lesson-index">
-    <div className="syllabus-title"><h1>Lesson library</h1><p>{data && rows.length+' of '+data.videos.length+' lessons'}</p></div>
+    <div className="syllabus-title"><h1>Lesson <em>library</em></h1><p>{data && rows.length+' of '+data.videos.length+' lessons'}</p></div>
     <div className="lv-query">
       <label><Search size={20}/><input type="search" placeholder="Search by topic or chapter" value={query} onChange={e=>change('q',e.target.value)} aria-label="Find a lesson"/></label>
       <select aria-label="Level" value={level} onChange={e=>change('class',e.target.value)}><option value="">All levels</option>
@@ -69,7 +70,7 @@ export default function VideosPage(){
     {!data?<p role="status">{error||'Loading lessons…'}</p>:!rows.length?<p>No matching lessons. Try another topic or level.</p>:
     <div className="lv-grid">{rows.map(v=><article key={v.id}>
       <Link to={'/video/'+v.id}>
-        <div className="lv-thumb"><img src={v.thumbnail||'/placeholder.svg'} alt="" loading="lazy"/><span>{v.duration}</span>
+        <div className="lv-thumb"><LessonCover video={v}/><span>{v.duration}</span>
           {!!positions.get(v.id)&&<progress value={positions.get(v.id)} max="100" aria-label="Lesson progress"/>}</div>
         <small>{v.className} · {v.chapterName}</small><h2>{v.title}</h2>
       </Link>

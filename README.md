@@ -8,6 +8,7 @@ A single-teacher maths classroom for Class 10, Class 11, Class 12 and college. E
 
 ## What you can do
 
+- **Explore** the 3D ribbon with a drag or the arrow keys. Choose **Trace the edge**, then change the number of half-turns to compare one boundary with two. Pause motion or reset the view at any point.
 - **Study** with embedded YouTube lessons, search and filters for level, runtime and progress.
 - **Organize** favorites, playlists and notes by video or chapter.
 - **Resume** a lesson from your watch history and track progress.
@@ -100,6 +101,10 @@ The suite checks widths of 320, 375, 768, 1180 and 1366 pixels, including a tabl
 - If a database table is missing, inspect `python manage.py showmigrations` and apply pending migrations with `python manage.py migrate`.
 - From the frontend directory, run `npm run build` to check the production bundle.
 
+The ribbon is drawn in real time from a parametric surface using WebGL 2, with a depth-sorted Canvas fallback. The renderer pauses offscreen and starts paused for reduced motion. The lesson covers use original SVG diagrams keyed to the demo video IDs. Replacing a demo with another YouTube ID uses the new lesson's thumbnail.
+
 The interface uses self-hosted [DM Sans](LearnVanta-Frontend/public/dm-sans-LICENSE.txt) and [Newsreader](LearnVanta-Frontend/public/newsreader-LICENSE.txt) under the SIL Open Font License.
+
+The frontend bundles [third-party notices](LearnVanta-Frontend/public/third-party.txt) for dependencies including React and Lucide.
 
 Lessons use embedded YouTube videos. The videos remain the work of their respective creators.
