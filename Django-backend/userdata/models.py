@@ -100,3 +100,17 @@ class UserPlaylistVideo(models.Model):
         db_table = 'user_playlist_videos'
         ordering = ['order']
         unique_together = ['playlist', 'video']
+
+
+class LessonComment(models.Model):
+    """Only the message and time are public. Never display account information."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    video = models.ForeignKey('content.Video', on_delete=models.CASCADE)
+    message = models.CharField(max_length=600)
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved = models.BooleanField(default=False)
+    receipt_hash = models.CharField(max_length=64, unique=True, editable=False)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['video', 'approved', '-created_at'], name='lesson_comment_feed')]

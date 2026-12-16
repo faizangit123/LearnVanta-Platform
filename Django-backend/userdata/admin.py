@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import WatchHistory, WatchProgress, Favorite, Note, UserPlaylist, UserPlaylistVideo
+from .models import WatchHistory, WatchProgress, Favorite, Note, UserPlaylist, UserPlaylistVideo, LessonComment
 
 
 @admin.register(WatchHistory)
@@ -48,3 +48,14 @@ class UserPlaylistVideoAdmin(admin.ModelAdmin):
     list_filter = ['added_at']
     list_editable = ['order']
     readonly_fields = ['added_at']
+
+
+@admin.register(LessonComment)
+class LessonCommentAdmin(admin.ModelAdmin):
+    list_display = ['video', 'message', 'approved', 'created_at']
+    list_filter = ['approved', 'video']
+    list_editable = ['approved']
+    readonly_fields = ['message', 'created_at', 'video']
+
+    def has_add_permission(self, request):
+        return False

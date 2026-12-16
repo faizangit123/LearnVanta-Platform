@@ -40,14 +40,4 @@ RUN mkdir -p /app/staticfiles /app/media
 # -----------------------------
 # Start server (Render-compatible)
 # -----------------------------
-CMD sh -c "\
-    python manage.py migrate && \
-    python manage.py seed_data && \
-    python manage.py create_admin && \
-    python manage.py collectstatic --noinput && \
-    gunicorn edustream_backend.wsgi:application \
-    --bind 0.0.0.0:${PORT:-8000} \
-    --workers 2 \
-    --timeout 120 \
-"
-
+CMD ["sh", "start.sh"]
