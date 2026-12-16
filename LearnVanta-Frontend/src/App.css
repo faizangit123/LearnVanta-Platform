@@ -28,17 +28,6 @@ html {
   scroll-behavior: auto;
 }
 
-/* Focus visible styles for accessibility */
-*:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
-}
-
-/* Remove default focus outline */
-*:focus {
-  outline: none;
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -66,13 +55,13 @@ html {
 }
 
 .catalog-status {
-  position: fixed; inset: auto 1rem 1rem auto; max-width: min(29rem, calc(100% - 2rem));
-  z-index: 30; padding: .8rem 1rem; font-size: .86rem; border-radius: 1rem;
-  background: #18253a; color: white; box-shadow: 0 .4rem 1.6rem #0002;
+  margin-top:4rem; padding:.55rem 1rem; font-size:.86rem; text-align:center;
+  background:#fff1c9; color:#432806; line-height:1.6;
 }
-.catalog-status button { color: #99deff; font-weight: 650; margin-left: .55rem; text-decoration: underline; }
-@media(max-width: 640px) {
-  .catalog-status { font-size: .75rem; padding: .65rem .9rem; bottom: .6rem; }
+.catalog-status ~ div > main {padding-top:0!important}
+.catalog-status button { color:#21429d; font-weight:700; margin-left:.55rem; text-decoration:underline; }
+@media(max-width:640px) {
+  .catalog-status {font-size:.8rem;}
   .video-main, .video-layout, .video-sidebar { min-width: 0; max-width: 100%; }
   .video-layout { grid-template-columns: minmax(0,1fr); }
   .video-actions, .admin-tabs { flex-wrap: wrap; }

@@ -158,12 +158,16 @@ export const clearAllTokens = () => {
 // ============================================
 
 const pending = new Map();
+let useStarterUntil = 0;
 const isCatalog = endpoint => /^\/content\/(classes|subjects|chapters|videos)\//.test(endpoint);
 const anonymousAuth = /^\/auth\/(login|register|verify-email|resend-verification|password-reset)\//;
 
 export const apiRequest = (endpoint, options = {}) => {
   const catalog = isCatalog(endpoint) && (!options.method || options.method === 'GET');
   if (!catalog) return request(endpoint, options, false);
+  if (Date.now() < useStarterUntil) {
+    return import("./starter.js").then(({starterData}) => starterData(endpoint) ?? request(endpoint, options, true));
+  }
   if (!pending.has(endpoint)) {
     pending.set(endpoint, request(endpoint, options, true)
       .finally(() => pending.delete(endpoint)));
@@ -200,6 +204,8 @@ async function request(endpoint, options, catalog) {
       const {starterData} = await import('./starter.js');
       const result = starterData(endpoint);
       if (result !== undefined) {
+        // Avoid another cold-start timeout for every navigation through the same lessons.
+        useStarterUntil = Date.now() + 30000;
         window.dispatchEvent(new Event('learnvanta:starter'));
         return result;
       }

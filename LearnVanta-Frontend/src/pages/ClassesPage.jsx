@@ -17,15 +17,6 @@ const BookIcon = () => (
   </svg>
 );
 
-const UsersIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-    <circle cx="9" cy="7" r="4"></circle>
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-  </svg>
-);
-
 const ArrowRightIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <line x1="5" y1="12" x2="19" y2="12" />
@@ -61,7 +52,7 @@ const getColorClass = (color) => {
 const ClassesPage = () => {
    const [classes, setClasses] = useState([]);
    const [subjects, setSubjects] = useState([]);
-   
+
    useEffect(() => {
     Promise.all([
     apiRequest("/content/classes/"),
@@ -76,7 +67,6 @@ const ClassesPage = () => {
       setSubjects([]);
     });
 }, []);
-
 
   // Get subject count for each class
   const getSubjectCount = (classId) => {
@@ -100,7 +90,7 @@ const ClassesPage = () => {
               <GraduationCapIcon />
             </div>
             <h1>Choose Your Class</h1>
-            <p>Select your class to explore subjects, chapters, and video lessons tailored for your curriculum.</p>
+            <p>Choose a class to see its subjects, chapters and video lessons.</p>
           </div>
         </div>
       </section>
@@ -120,11 +110,7 @@ const ClassesPage = () => {
                   <div className={`class-card-badge ${classItem.color}`}>
                     {classItem.grade === "UG/PG" ? "University" : `Grade ${classItem.grade}`}
                   </div>
-                  {classItem.grade === 10 || classItem.grade === 12 ? (
-                    <span className="class-card-popular">
-                      <StarIcon /> Popular
-                    </span>
-                  ) : null}
+
                 </div>
 
                 <h2 className="class-card-title">{classItem.name}</h2>
@@ -139,10 +125,7 @@ const ClassesPage = () => {
                     <PlayCircleIcon />
                     <span>{getVideoCount(classItem.id)} Videos</span>
                   </div>
-                  <div className="class-stat">
-                    <UsersIcon />
-                    <span>{classItem.studentCount?.toLocaleString() || "0"} Students</span>
-                  </div>
+
                 </div>
 
                 <div className="class-card-cta">
@@ -163,22 +146,22 @@ const ClassesPage = () => {
               <div className="feature-icon blue">
                 <PlayCircleIcon />
               </div>
-              <h3>HD Video Lessons</h3>
-              <p>Crystal clear explanations for every concept</p>
+              <h3>Video lessons</h3>
+              <p>Browse one chapter at a time.</p>
             </div>
             <div className="classes-feature">
               <div className="feature-icon green">
                 <BookIcon />
               </div>
-              <h3>NCERT Aligned</h3>
-              <p>Content follows CBSE curriculum</p>
+              <h3>Study notes</h3>
+              <p>Add a note at any point in a lesson.</p>
             </div>
             <div className="classes-feature">
               <div className="feature-icon purple">
                 <StarIcon />
               </div>
-              <h3>Teacher</h3>
-              <p>Learn from experienced educator</p>
+              <h3>Favorites</h3>
+              <p>Save lessons for your next revision session.</p>
             </div>
           </div>
         </div>

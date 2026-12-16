@@ -88,7 +88,8 @@ const VideoCard = ({
       {/* Thumbnail */}
       <div className="video-thumbnail">
         <img
-          src={video.thumbnail}
+          src={video.thumbnail || "/placeholder.svg"}
+          loading="lazy"
           alt={video.title}
           style={{ 
             transform: isHovered ? "scale(1.1)" : "scale(1)",
@@ -182,6 +183,7 @@ const VideoCard = ({
         
         {/* Favorite Button */}
         <button
+          aria-label={isFavorite ? "Remove from favorites" : "Save to favorites"}
           onClick={handleFavoriteClick}
           style={{
             position: "absolute",
@@ -229,7 +231,7 @@ const VideoCard = ({
           overflow: "hidden",
           marginBottom: "0.75rem"
         }}>
-          {video.description}
+          {video.description !== video.title ? video.description : [video.className,video.subjectName].filter(Boolean).join(" · ")}
         </p>
         <div className="video-meta">
           <span className="video-meta-item">

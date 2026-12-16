@@ -7,7 +7,7 @@ test.beforeEach(async ({page}) => {
   page.on('pageerror', error => { throw error; });
 });
 
-for (const width of [375, 1366]) {
+for (const width of [320, 375, 768, 1180, 1366]) {
   test('public catalog and lesson at ' + width, async ({page}, info) => {
     await page.setViewportSize({width, height: 844});
     for (const [path, target] of [
@@ -20,9 +20,20 @@ for (const width of [375, 1366]) {
       ['/search?q=sets','main a[href="/video/vid-math11-1"]'],
       ['/video/vid-math11-1?t=15','iframe[src*="WbWlUUkjJVQ"][src*="start=15"]'],
     ]) {
-      await page.goto(path);
+      await page.goto(path, {waitUntil:'domcontentloaded'});
       await expect(page.locator(target).first(),path).toBeVisible();
       await expect(page.locator('.catalog-status')).toHaveCount(0);
+      if (path === '/') {
+        await page.getByRole('button',{name:'Physics',exact:true}).click();
+        await expect(page.locator('.lesson-caption').first()).toContainText('Physics');
+        await page.getByRole('button',{name:'All',exact:true}).click();
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() => window.scrollTo(0,0));
+      }
+      if (path === '/' && width === 768) {
+        await page.getByRole('button',{name:'Toggle theme'}).click();
+        await expect(page.locator('.dark').first()).toBeVisible();
+      }
       if (path === '/' && width === 375) {
         const toggle = page.getByRole('button',{name:'Toggle menu'});
         await toggle.click();
@@ -32,7 +43,7 @@ for (const width of [375, 1366]) {
       await expect(page.locator('main')).not.toContainText(/NaN|undefined/);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect.soft(overflow, path).toBeLessThanOrEqual(1);
-      if (path === '/' || path.startsWith('/video/')) await page.screenshot({path:info.outputPath(path === '/' ? 'home.png' : 'lesson.png')});
+      if (path === '/' || path.startsWith('/video/')) await page.screenshot({animations:'disabled',path:info.outputPath(path === '/' ? 'home.png' : 'lesson.png')});
     }
   });
 }

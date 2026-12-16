@@ -36,9 +36,9 @@ const formatDate = (dateString) => {
 const renderMarkdown = (text) => {
   if (!text) return '';
   let rendered = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  rendered = rendered.replace(/`(.*?)`/g, '<code style="background-color: var(--muted); padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-size: 0.875rem;">$1</code>');
-  rendered = rendered.replace(/- \[ \] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; border: 1px solid var(--border); border-radius: 0.25rem;"></span>$1</div>');
-  rendered = rendered.replace(/- \[x\] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; background-color: var(--primary); border-radius: 0.25rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem;">✓</span>$1</div>');
+  rendered = rendered.replace(/`(.*?)`/g, '<code style="background-color: hsl(var(--muted)); padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-size: 0.875rem;">$1</code>');
+  rendered = rendered.replace(/- \[ \] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; border: 1px solid hsl(var(--border)); border-radius: 0.25rem;"></span>$1</div>');
+  rendered = rendered.replace(/- \[x\] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; background-color: hsl(var(--primary)); border-radius: 0.25rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem;">✓</span>$1</div>');
   rendered = rendered.replace(/\n/g, '<br/>');
   return rendered;
 };
@@ -85,7 +85,7 @@ const NoteCard = ({ note, video, onEdit, onDelete, onPin, onArchive, onSeek }) =
       borderRadius: '0.75rem',
       border: `1px solid ${note.isPinned ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
       padding: '1rem',
-      boxShadow: note.isPinned ? '0 0 0 2px hsla(var(--primary), 0.1)' : 'none',
+      boxShadow: note.isPinned ? '0 0 0 2px hsl(var(--primary) / 0.1)' : 'none',
       opacity: note.isArchived ? 0.6 : 1,
     },
     pinnedBadge: {
@@ -108,7 +108,7 @@ const NoteCard = ({ note, video, onEdit, onDelete, onPin, onArchive, onSeek }) =
       gap: '0.25rem',
       padding: '0.25rem 0.5rem',
       borderRadius: '0.25rem',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       color: 'hsl(var(--primary))',
       fontSize: '0.75rem',
       fontWeight: 500,
@@ -241,10 +241,10 @@ const NoteCard = ({ note, video, onEdit, onDelete, onPin, onArchive, onSeek }) =
           <button style={styles.actionBtn} onClick={() => onPin(note.id)} title={note.isPinned ? 'Unpin' : 'Pin'} className="note-action-btn"><PinIcon filled={note.isPinned} /></button>
           <button style={styles.actionBtn} onClick={() => setIsEditing(true)} title="Edit" className="note-action-btn"><EditIcon /></button>
           <button style={styles.actionBtn} onClick={() => onArchive(note.id)} title={note.isArchived ? 'Unarchive' : 'Archive'} className="note-action-btn"><ArchiveIcon /></button>
-          <button style={{ ...styles.actionBtn, color: 'var(--destructive)' }} onClick={() => onDelete(note.id)} title="Delete" className="note-action-btn"><TrashIcon /></button>
+          <button style={{ ...styles.actionBtn, color: 'hsl(var(--destructive))' }} onClick={() => onDelete(note.id)} title="Delete" className="note-action-btn"><TrashIcon /></button>
         </div>
       </div>
-      <style>{`.note-action-btn:hover { background-color: var(--secondary); }`}</style>
+      <style>{`.note-action-btn:hover { background-color: hsl(var(--secondary)); }`}</style>
     </div>
   );
 };
@@ -294,7 +294,7 @@ const VideoGroup = ({ video, chapter, notes, onDeleteAll, isExpanded, onToggle }
       marginLeft: '0.5rem',
       padding: '0.125rem 0.5rem',
       borderRadius: '9999px',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       color: 'hsl(var(--primary))',
       fontSize: '0.75rem',
     },
@@ -357,10 +357,10 @@ const VideoGroup = ({ video, chapter, notes, onDeleteAll, isExpanded, onToggle }
       {isExpanded && (
         <div style={styles.content}>
           <div style={styles.actions}>
-            <Link to={`/video/${video.id}`} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'var(--secondary)', color: 'var(--foreground)', textDecoration: 'none', fontSize: '0.875rem' }}>
+            <Link to={`/video/${video.id}`} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'hsl(var(--secondary))', color: 'hsl(var(--foreground))', textDecoration: 'none', fontSize: '0.875rem' }}>
               <PlayIcon /> Watch Video
             </Link>
-            <button onClick={() => onDeleteAll(video.id, video.title)} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'transparent', color: 'var(--destructive)', border: 'none', cursor: 'pointer', fontSize: '0.875rem' }}>
+            <button onClick={() => onDeleteAll(video.id, video.title)} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'transparent', color: 'hsl(var(--destructive))', border: 'none', cursor: 'pointer', fontSize: '0.875rem' }}>
               <TrashIcon /> Delete All
             </button>
           </div>
@@ -671,7 +671,7 @@ const NotesPage = () => {
               {isLoading ? (
                 <div style={styles.notesGrid}>
                   {[...Array(6)].map((_, i) => (
-                    <div key={i} style={{ height: '200px', backgroundColor: 'var(--muted)', borderRadius: '0.75rem', animation: 'pulse 2s infinite' }} />
+                    <div key={i} style={{ height: '200px', backgroundColor: 'hsl(var(--muted))', borderRadius: '0.75rem', animation: 'pulse 2s infinite' }} />
                   ))}
                 </div>
               ) : filteredNotes.length === 0 ? (
@@ -728,7 +728,7 @@ const NotesPage = () => {
             .notes-search-input:focus {
               outline: none;
               border-color: hsl(var(--primary));
-              box-shadow: 0 0 0 3px hsla(var(--primary), 0.15);
+              box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
             }
           `}</style>
         </div>

@@ -253,7 +253,7 @@ const VideosPage = () => {
                 Video <span style={{ color: "hsl(var(--primary))" }}>Library</span>
               </h1>
               <p style={{ fontSize: "1.125rem", color: "hsl(var(--foreground-secondary))", marginBottom: "2rem" }}>
-                Explore our comprehensive collection of educational videos designed to help you excel
+                Find a lesson by topic, class or subject.
               </p>
               <VideoSearchSuggestions
                 value={searchQuery}

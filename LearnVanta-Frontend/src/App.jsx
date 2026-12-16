@@ -42,7 +42,7 @@ function ConnectionStatus() {
   }, []);
   if (!starter) return null;
   return <aside role="status" className="catalog-status">
-    Showing starter lessons while the server reconnects. Saving requires a connection.
+    Starter lessons only. Reconnect to save your progress.
     <button onClick={() => window.location.reload()}>Retry</button>
   </aside>;
 }

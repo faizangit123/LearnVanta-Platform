@@ -18,7 +18,13 @@ const MainLayout = ({ children, hideFooter = false }) => {
   return (
     <div style={styles.layout}>
       <Header />
-      <main style={styles.main}>{children}</main>
+      <main style={styles.main} onErrorCapture={event => {
+        const img = event.target;
+        if (img.tagName === "IMG" && !img.src.endsWith("/placeholder.svg")) {
+          img.removeAttribute("srcset");
+          img.src = "/placeholder.svg";
+        }
+      }}>{children}</main>
       {!hideFooter && <Footer />}
     </div>
   );

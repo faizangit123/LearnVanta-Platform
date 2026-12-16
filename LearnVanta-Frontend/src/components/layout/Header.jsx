@@ -5,7 +5,6 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { navLinks } from "../../config/navLinks.js";
 import SearchAutocomplete from "../SearchAutocomplete.jsx";
 
-
 // Icons
 const LogOutIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -103,9 +102,9 @@ const Header = () => {
       left: 0,
       right: 0,
       zIndex: 50,
-      backgroundColor: isScrolled ? 'hsl(var(--card))' : 'transparent',
+      backgroundColor: 'hsl(var(--card))',
       borderBottom: isScrolled ? '1px solid hsl(var(--border))' : 'none',
-      backdropFilter: isScrolled ? 'blur(10px)' : 'none',
+
       transition: 'all 0.2s',
     },
     container: { maxWidth: '1280px', margin: '0 auto', padding: '0 1rem' },
@@ -126,7 +125,7 @@ const Header = () => {
     loginLink: { display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', fontSize: '0.875rem', fontWeight: 500, color: 'hsl(var(--foreground-secondary))', textDecoration: 'none' },
     userBtn: { display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', borderRadius: '0.5rem', background: 'none', border: 'none', cursor: 'pointer' },
     avatar: { width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'hsl(var(--primary))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--primary-foreground))', fontSize: '0.875rem', fontWeight: 600 },
-    userName: { fontSize: '0.875rem', fontWeight: 500, color: 'hsl(var(--foreground))' },
+    userName: { maxWidth:'6rem', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', fontSize: '0.875rem', fontWeight: 500, color: 'hsl(var(--foreground))' },
     userMenuHeader: { padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', borderBottom: '1px solid hsl(var(--border))' },
     avatarLg: { width: '2.5rem', height: '2.5rem', borderRadius: '50%', backgroundColor: 'hsl(var(--primary))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--primary-foreground))', fontSize: '1rem', fontWeight: 600 },
     menuName: { fontWeight: 600, color: 'hsl(var(--foreground))' },
@@ -155,7 +154,7 @@ const Header = () => {
 
             <nav style={{ ...styles.nav, display: 'none' }} className="nav-desktop">
               <div style={styles.dropdown} ref={dropdownRef}>
-                <button onClick={() => setIsClassDropdownOpen(!isClassDropdownOpen)} style={styles.dropdownToggle} className="quick-links-toggle">
+                <button onClick={() => setIsClassDropdownOpen(!isClassDropdownOpen)} style={styles.dropdownToggle} aria-expanded={isClassDropdownOpen} className="quick-links-toggle">
                   Classes <span style={styles.dropdownIcon}><ChevronDownIcon /></span>
                 </button>
                 {isClassDropdownOpen && (
@@ -180,7 +179,7 @@ const Header = () => {
               <Link to="/favorites" style={styles.navLink} className="nav-link">Favorites</Link>
               <Link to="/notes" style={styles.navLink} className="nav-link">Notes</Link>
               {isAdmin && (
-                <Link to="/admin" style={{ ...styles.navLink, color: 'var(--primary)', fontWeight: 600 }} className="nav-link admin-link">
+                <Link to="/admin" style={{ ...styles.navLink, color: 'hsl(var(--primary))', fontWeight: 600 }} className="nav-link admin-link">
                   Admin Dashboard
                 </Link>
               )}
@@ -268,7 +267,7 @@ const Header = () => {
                 <Link to="/favorites" style={styles.mobileLink}>Favorites</Link>
                 <Link to="/notes" style={styles.mobileLink}>Notes & Resources</Link>
                 {isAdmin && (
-                  <Link to="/admin" style={{ ...styles.mobileLink, color: 'var(--primary)', fontWeight: 600 }}>
+                  <Link to="/admin" style={{ ...styles.mobileLink, color: 'hsl(var(--primary))', fontWeight: 600 }}>
                     Admin Dashboard
                   </Link>
                 )}
@@ -291,7 +290,7 @@ const Header = () => {
                     <Link to="/profile" style={{ ...styles.mobileLink, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <UserIcon /> My Profile
                     </Link>
-                    <button onClick={handleLogout} style={{ ...styles.mobileLink, width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--destructive)' }}>
+                    <button onClick={handleLogout} style={{ ...styles.mobileLink, width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'hsl(var(--destructive))' }}>
                       <LogOutIcon /> Sign Out
                     </button>
                   </>
@@ -320,12 +319,12 @@ const Header = () => {
         .dropdown-item:hover { background-color: hsl(var(--secondary)); }
         .icon-btn:hover { background-color: hsl(var(--secondary)); color: hsl(var(--foreground)); }
         .login-link:hover { color: hsl(var(--foreground)); }
-        
+
         .classes-dropdown {
           animation: dropdownEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
           transform-origin: top center;
         }
-        
+
         @keyframes dropdownEnter {
           0% {
             opacity: 0;
@@ -336,19 +335,19 @@ const Header = () => {
             transform: scale(1) translateY(0);
           }
         }
-        
+
         .classes-dropdown .dropdown-item {
           opacity: 0;
           animation: itemSlideIn 0.2s ease-out forwards;
         }
-        
+
         .classes-dropdown .dropdown-item:nth-child(1) { animation-delay: 0.03s; }
         .classes-dropdown .dropdown-item:nth-child(2) { animation-delay: 0.06s; }
         .classes-dropdown .dropdown-item:nth-child(3) { animation-delay: 0.09s; }
         .classes-dropdown .dropdown-item:nth-child(4) { animation-delay: 0.12s; }
         .classes-dropdown .dropdown-item:nth-child(5) { animation-delay: 0.15s; }
         .classes-dropdown .dropdown-item:nth-child(6) { animation-delay: 0.18s; }
-        
+
         @keyframes itemSlideIn {
           0% {
             opacity: 0;

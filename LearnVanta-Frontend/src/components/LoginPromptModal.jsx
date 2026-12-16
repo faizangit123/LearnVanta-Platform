@@ -115,7 +115,7 @@ const LoginPromptModal = ({ isOpen, onClose, feature = "this feature" }) => {
               width: "4rem",
               height: "4rem",
               borderRadius: "50%",
-              backgroundColor: "hsla(var(--primary), 0.1)",
+              backgroundColor: "hsl(var(--primary) / 0.1)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

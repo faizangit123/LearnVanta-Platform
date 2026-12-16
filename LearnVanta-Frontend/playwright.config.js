@@ -3,7 +3,8 @@ import { env } from 'node:process';
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 45000,
+  timeout: 90000,
+  expect: { timeout: 12000 },
   retries: 0,
   workers: 1,
   use: {

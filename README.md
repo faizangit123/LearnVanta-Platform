@@ -1,10 +1,10 @@
 # LearnVanta
 
-A video study workspace for Class 8–12 and college learners. Find a lesson by class, subject and chapter, write a note while watching, then return to your last playback position.
+A video study workspace with starter lessons for Classes 11 and 12. Find a lesson by class, subject and chapter, write a note while watching, then return to your last playback position.
 
 **[Open LearnVanta](https://learn-vanta-platform.vercel.app/)** · [Backend guide](Django-backend/README.md) · [API testing guide](Django-backend/API_TESTING_GUIDE.md)
 
-![LearnVanta interface, view 1](https://github.com/user-attachments/assets/dc23cc51-f24a-4799-bdf0-c3188c302130)
+![LearnVanta home on desktop](docs/previews/desktop.png)
 
 ## What you can do
 
@@ -14,9 +14,10 @@ A video study workspace for Class 8–12 and college learners. Find a lesson by 
 - **Manage** the curriculum, resources and user activity through the admin tools.
 
 <details>
-<summary>Another view of LearnVanta</summary>
+<summary>Phone and tablet layouts</summary>
 
-![LearnVanta interface, view 2](https://github.com/user-attachments/assets/bd7484ec-0232-4016-96ff-f92a348c24e1)
+<img src="docs/previews/phone.png" alt="LearnVanta phone layout" width="30%" />
+<img src="docs/previews/tablet-dark.png" alt="LearnVanta tablet layout in dark mode" width="62%" />
 
 </details>
 
@@ -24,7 +25,7 @@ A video study workspace for Class 8–12 and college learners. Find a lesson by 
 
 | Directory | What lives here |
 | --- | --- |
-| [LearnVanta-Frontend](LearnVanta-Frontend/) | React, Vite, React Router and Tailwind CSS |
+| [LearnVanta-Frontend](LearnVanta-Frontend/) | React, Vite, React Router and responsive CSS |
 | [Django-backend](Django-backend/) | Django REST Framework, PostgreSQL, authentication, content, learner data and activities |
 | [Workflows](.github/workflows/) | GitHub Actions configuration |
 
@@ -83,7 +84,7 @@ For production use a persistent database, a stable private `SECRET_KEY`, `DEBUG=
 
 ## Browser checks
 
-Use a separate development database. The browser suite creates disposable learners and tests sign-up, library navigation, notes, favorites, history, playlists, profile changes and the read-only catalog. The tests block external media requests and check the YouTube iframe URL. They do not test streaming or external email delivery.
+The suite checks widths of 320, 375, 768, 1180 and 1366 pixels, including a tablet in dark mode. Use a separate development database. The browser suite creates disposable learners and tests sign-up, library navigation, notes, favorites, history, playlists, profile changes and the read-only catalog. The tests block external media requests and check the YouTube iframe URL. They do not test streaming or external email delivery.
 
 1. In the backend folder, configure `DEBUG=True`, `ALLOWED_HOSTS=127.0.0.1,localhost` and `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5181`. Migrate and seed the test database.
 2. Start `python manage.py runserver 127.0.0.1:8013`.
@@ -94,5 +95,7 @@ Use a separate development database. The browser suite creates disposable learne
 - From the backend directory, run `python manage.py check` and `python manage.py test`.
 - If a database table is missing, inspect `python manage.py showmigrations` and apply pending migrations with `python manage.py migrate`.
 - From the frontend directory, run `npm run build` to check the production bundle.
+
+The interface uses self-hosted Plus Jakarta Sans under the [SIL Open Font License](LearnVanta-Frontend/public/plus-jakarta-sans-LICENSE.txt).
 
 Lessons use embedded YouTube videos. The videos remain the work of their respective creators.

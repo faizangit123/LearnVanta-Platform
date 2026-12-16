@@ -231,7 +231,7 @@ const VideoNotes = ({ videoId, currentTime = null, onSeekToTime }) => {
             width: '3rem',
             height: '3rem',
             borderRadius: '50%',
-            backgroundColor: 'hsla(var(--primary), 0.1)',
+            backgroundColor: 'hsl(var(--primary) / 0.1)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

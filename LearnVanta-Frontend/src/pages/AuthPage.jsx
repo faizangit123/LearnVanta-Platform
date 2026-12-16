@@ -157,7 +157,7 @@ const AuthPage = () => {
                 width: "5rem",
                 height: "5rem",
                 borderRadius: "50%",
-                backgroundColor: "hsla(var(--success), 0.1)",
+                backgroundColor: "hsl(var(--success) / 0.1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

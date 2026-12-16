@@ -206,9 +206,9 @@ useEffect(() => {
 
   const getResourceTypeIcon = (type) => {
     const colors = {
-      [RESOURCE_TYPES.NOTES]: "var(--primary)",
-      [RESOURCE_TYPES.PRACTICE]: "var(--accent)",
-      [RESOURCE_TYPES.FORMULAS]: "var(--success)"
+      [RESOURCE_TYPES.NOTES]: "hsl(var(--primary))",
+      [RESOURCE_TYPES.PRACTICE]: "hsl(var(--accent))",
+      [RESOURCE_TYPES.FORMULAS]: "hsl(var(--success))"
     };
     return (
       <div 

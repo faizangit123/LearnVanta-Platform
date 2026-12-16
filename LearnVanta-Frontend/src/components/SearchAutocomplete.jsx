@@ -451,7 +451,7 @@ useEffect(() => {
                         className="autocomplete-item"
                         onClick={handleItemClick}
                       >
-                        <div style={{ ...styles.iconBox, backgroundColor: 'hsla(var(--primary), 0.1)' }}>
+                        <div style={{ ...styles.iconBox, backgroundColor: 'hsl(var(--primary) / 0.1)' }}>
                           <BookIcon style={{ color: 'hsl(var(--primary))' }} />
                         </div>
                         <div style={styles.itemContent}>
@@ -488,7 +488,7 @@ useEffect(() => {
                         className="autocomplete-item"
                         onClick={handleItemClick}
                       >
-                        <div style={{ ...styles.iconBox, backgroundColor: 'hsla(var(--accent), 0.1)' }}>
+                        <div style={{ ...styles.iconBox, backgroundColor: 'hsl(var(--accent) / 0.1)' }}>
                           <ChapterIcon style={{ color: 'hsl(var(--accent))' }} />
                         </div>
                         <div style={styles.itemContent}>
@@ -524,7 +524,7 @@ useEffect(() => {
         .search-autocomplete-input:focus {
           border-color: hsl(var(--primary));
           background-color: hsl(var(--card));
-          box-shadow: 0 0 0 3px hsla(var(--primary), 0.15);
+          box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
         }
         .search-autocomplete-input::placeholder {
           color: hsl(var(--foreground-secondary));
@@ -540,7 +540,7 @@ useEffect(() => {
           background-color: hsl(var(--secondary));
         }
         .search-highlight {
-          background-color: hsla(var(--primary), 0.2);
+          background-color: hsl(var(--primary) / 0.2);
           color: hsl(var(--primary));
           border-radius: 2px;
           padding: 0 2px;
