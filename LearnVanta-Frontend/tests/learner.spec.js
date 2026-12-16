@@ -11,7 +11,7 @@ for (const width of [320, 375, 768, 1180, 1366]) {
   test('public catalog and lesson at ' + width, async ({page}, info) => {
     await page.setViewportSize({width, height: 844});
     for (const [path, target] of [
-      ['/', 'main a[href^="/video/"]'],
+      ['/', '.pins a'],
       ['/classes','main a[href="/class/class-11"]'],
       ['/class/class-11','main a[href="/chapter/ch-math11-sets"]'],
       ['/subject/math-11','main a[href^="/chapter/"]'],
@@ -25,10 +25,12 @@ for (const width of [320, 375, 768, 1180, 1366]) {
       await expect(page.locator('.catalog-status')).toHaveCount(0);
       if (path === '/') {
         await page.getByRole('button',{name:'College',exact:true}).click();
-        await expect(page.locator('.lesson-results .lv-row').first()).toContainText('College');
-        await expect(page.locator('.lv-courses a')).toHaveCount(4);
-        await expect(page.locator('main')).not.toContainText(/physics|chemistry/i);
-        await page.getByRole('button',{name:'All',exact:true}).click();
+        await expect(page.locator('.topic-index')).toContainText('Matrices');
+        await expect(page.locator('.levels button')).toHaveCount(4);
+        await expect(page.locator('main')).not.toContainText(/physics|chemistry|video/i);
+        await expect(page.locator('main iframe, main video, main a[href^="/video/"]')).toHaveCount(0);
+        await page.getByRole('button',{name:'Class 10',exact:true}).click();
+        await page.waitForTimeout(850);
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => window.scrollTo(0,0));
       }
@@ -39,7 +41,7 @@ for (const width of [320, 375, 768, 1180, 1366]) {
       if (path === '/' && width === 375) {
         const toggle = page.getByRole('button',{name:'Toggle menu'});
         await toggle.click();
-        await expect(page.getByRole('link',{name:'All Videos',exact:true}).first()).toBeVisible();
+        await expect(page.getByRole('link',{name:'Practice',exact:true}).first()).toBeVisible();
         await toggle.click();
       }
       await expect(page.locator('main')).not.toContainText(/NaN|undefined/);
@@ -142,8 +144,8 @@ test('maths levels, interactive surface and responsive account screens',async({p
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   await expect(page.getByRole('button',{name:'Play animation'})).toBeVisible();
-  await page.getByRole('slider').press('ArrowRight');
-  await expect(page.getByRole('slider')).toHaveValue('4');
+  await page.getByRole('button',{name:'Class 12',exact:true}).click();
+  await expect(page.locator('.pins a')).toHaveCount(3);
   for(const level of ['10','11','12','college']){
     await page.goto('/class/class-'+level);
     await expect(page.locator('.syllabus-list a').first()).toBeVisible();
@@ -162,7 +164,7 @@ test('maths levels, interactive surface and responsive account screens',async({p
 });
 
 for(const mode of ['normal','fallback']){
-  test('ribbon rotation, tracing and reset with '+mode+' graphics',async({page})=>{
+  test('topic map rotation, animation and reset with '+mode+' graphics',async({page})=>{
     if(mode==='fallback') await page.addInitScript(()=>{
       const original=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(type,...args){
@@ -171,23 +173,39 @@ for(const mode of ['normal','fallback']){
     });
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto('/');
-    const stage=page.locator('.ribbon-stage');
-    if(mode==='fallback')await expect(stage).toHaveAttribute('data-renderer','canvas');
-    const snapshot=()=>page.locator('.ribbon canvas').screenshot();
+    const stage=page.locator('.plot-canvas');
+    if(mode==='fallback')await expect(stage).toHaveAttribute('data-graphics','canvas');
+    const snapshot=async()=>{
+      // Exclude the focus outline and the overlaid reset button's hover state.
+      const rect=await stage.boundingBox();
+      return page.screenshot({clip:{x:rect.x+20,y:rect.y+25,width:rect.width-40,height:rect.height-115}});
+    };
     await page.evaluate(()=>document.fonts.ready);
+    await expect(stage.locator('canvas')).toBeVisible();
+    await page.waitForTimeout(750);
     const first=await snapshot();
     await stage.press('ArrowLeft');
     await expect.poll(async()=>first.equals(await snapshot())).toBe(false);
-    await page.getByRole('button',{name:'Trace the edge'}).click();
-    await expect(page.locator('h1')).toContainText('one edge.');
-    await page.getByRole('slider').press('ArrowRight');
-    await expect(page.locator('h1')).toContainText('two edges.');
     await page.getByRole('button',{name:'Reset view'}).click();
-    await expect(page.getByRole('slider')).toHaveValue('3');
-    await page.getByRole('button',{name:'Close',exact:true}).click();
-    await expect(page.locator('h1')).toContainText('See maths');
+    await expect.poll(async()=>first.equals(await snapshot())).toBe(true);
     await page.getByRole('button',{name:'Play animation'}).click();
     const moving=await snapshot();
     await expect.poll(async()=>moving.equals(await snapshot())).toBe(false);
+    await page.getByRole('button',{name:'Pause animation'}).click();
+    await page.locator('.pins a span').first().click();
+    await expect(page).toHaveURL(/chapter\/ch-math10-quadratics/);
   });
 }
+
+test('practice tracks the selected class and gives worked feedback',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'College'}).click();
+  await page.getByRole('link',{name:'Practice',exact:true}).click();
+  await expect(page.locator('.practice')).toBeInViewport();
+  await page.getByRole('button',{name:'(4, −2)'}).click();
+  await expect(page.locator('.practice')).toContainText('Correct.');
+  await page.getByRole('button',{name:'Next question'}).click();
+  await expect(page.locator('.practice')).toContainText('matrix');
+  await page.getByRole('button',{name:'2 × 2'}).click();
+  await expect(page.locator('.practice')).toContainText('3 rows and 5 columns');
+});

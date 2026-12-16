@@ -6,7 +6,7 @@ import {useTheme} from '../../context/ThemeContext';
 import Mark from './Mark';
 
 const study = [['/continue-watching','Continue watching'],['/history','History'],['/favorites','Favorites'],['/playlists','Playlists'],['/notes','Notes']];
-const routes = [['/','Overview'],['/videos','All Videos'],['/classes','Classes']];
+const routes = [['/','Explore'],['/classes','Classes']];
 export default function Header(){
   const [open,setOpen]=useState('');
   const root=useRef(null);
@@ -33,6 +33,7 @@ export default function Header(){
       <Mark/>
       <nav className="lv-desk" aria-label="Primary">
         {links(routes)}
+        <Link to={{pathname:"/",search:location.pathname==="/"?location.search:"",hash:"#practice"}}>Practice</Link>
         <div className="lv-anchor">
           <button onClick={()=>toggle('study')} aria-expanded={open==='study'}>My study <ChevronDown size={15}/></button>
           {open==='study' && <div className="lv-menu">{links(study)}</div>}
@@ -48,7 +49,7 @@ export default function Header(){
         <button className="lv-mobile" aria-label="Toggle menu" aria-expanded={open==='mobile'} onClick={()=>toggle('mobile')}>{open==='mobile'?<X/>:<Menu/>}</button>
       </div>
     </div>
-    {open==='mobile' && <nav className="lv-menu lv-drawer">{links(routes)}<hr/>{links(study)}<hr/>{account}</nav>}
+    {open==='mobile' && <nav className="lv-menu lv-drawer">{links(routes)}<Link to={{pathname:"/",search:location.pathname==="/"?location.search:"",hash:"#practice"}}>Practice</Link><hr/>{links(study)}<hr/>{account}</nav>}
     {open==='search' && <form className="lv-search" onSubmit={e=>{
       e.preventDefault();
       const term=e.currentTarget.elements.query.value.trim();

@@ -4,7 +4,6 @@ import {ArrowUpRight,ChevronRight} from 'lucide-react';
 import LessonCover from '../components/LessonCover';
 import {MainLayout} from '../components/layout';
 import {apiRequest} from '../config/api';
-import Solid from '../components/Solid';
 import VideoResources from '../components/VideoResources';
 
 const label=(n,word)=>n+' '+word+(n===1?'':word==='class'?'es':'s');
@@ -40,14 +39,13 @@ export default function Curriculum(){
   const grade=parent?.class_ref;
   const type=chapterId?'video':subjectId||classId?'chapter':'class';
   return <MainLayout><div className="lv-width syllabus">
-    <nav aria-label="Breadcrumb"><Link to="/">Overview</Link>
+    <nav aria-label="Breadcrumb"><Link to="/">Explore</Link>
       {item&&<><ChevronRight/><Link to="/classes">Classes</Link></>}
       {grade?.name&&<><ChevronRight/><Link to={'/class/'+grade.id}>{grade.name}</Link></>}
     </nav>
     {error?<p role="alert">{error} <button onClick={()=>window.location.reload()}>Retry</button></p>:
       !data?<p role="status">Loading…</p>:<>
         <div className="syllabus-title syllabus-banner">
-          <Solid index={Math.max(0,['class-10','class-11','class-12','class-college'].indexOf(classId||grade?.id))}/>
           <h1>{item?.name||'Classes'}</h1>
           <p>{label(rows.length,type==='video'?'lesson':type==='class'?'class':type)}</p>
         </div>

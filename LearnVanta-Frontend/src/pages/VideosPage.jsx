@@ -54,7 +54,7 @@ export default function VideosPage(){
   if(order==='long') rows.sort((a,b)=>seconds(b)-seconds(a));
   if(order==='views') rows.sort((a,b)=>b.views-a.views);
   return <MainLayout><div className="lv-width lesson-index">
-    <div className="syllabus-title"><h1>Lesson <em>library</em></h1><p>{data && rows.length+' of '+data.videos.length+' lessons'}</p></div>
+    <div className="syllabus-title"><h1>Lesson library</h1><p>{data && rows.length+' of '+data.videos.length+' lessons'}</p></div>
     <div className="lv-query">
       <label><Search size={20}/><input type="search" placeholder="Search by topic or chapter" value={query} onChange={e=>change('q',e.target.value)} aria-label="Find a lesson"/></label>
       <select aria-label="Level" value={level} onChange={e=>change('class',e.target.value)}><option value="">All levels</option>

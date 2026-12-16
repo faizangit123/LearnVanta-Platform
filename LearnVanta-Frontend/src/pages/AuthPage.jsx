@@ -4,7 +4,6 @@ import {ArrowLeft,ArrowRight,Eye,EyeOff,LoaderCircle} from 'lucide-react';
 import {useAuth} from '../context/AuthContext';
 import {requestPasswordReset,resetPassword,resendVerificationEmail,verifyEmail} from '../services/authService';
 import Mark from '../components/layout/Mark';
-import Curve from '../components/Curve';
 
 const titles={
   '/login':['Welcome back','Sign in to pick up where you left off.','Sign in'],
@@ -65,7 +64,7 @@ function AccountForm({location}){
   }
   const secret=show?'text':'password';
   return <main className="lv-access">
-    <aside className="account-art"><Mark/><Curve compact/><div className="account-copy"><h2>Geometry <em>in motion.</em></h2></div></aside>
+    <Mark/>
     <section className="lv-form-side">
       <Link to="/" className="back-link"><ArrowLeft size={17}/> Back to lessons</Link>
       <div className="lv-form">
