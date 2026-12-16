@@ -18,6 +18,26 @@ from .serializers import (
 from django.db.models import Q
 
 
+LEVELS = ("Class 10", "Class 11", "Class 12", "College")
+
+
+def maths_levels():
+    return Class.objects.filter(is_active=True, name__in=LEVELS)
+
+
+def maths_subjects():
+    return Subject.objects.filter(class_ref__in=maths_levels(), is_active=True, name__in=("Mathematics", "Maths"))
+
+
+def maths_chapters():
+    return Chapter.objects.filter(is_active=True, subject__in=maths_subjects())
+
+
+def maths_videos():
+    return Video.objects.filter(is_active=True, chapter__in=maths_chapters())
+
+
+
 # ===========================
 # PUBLIC APIs
 # ===========================
@@ -28,7 +48,7 @@ def all_videos(request):
     q = request.query_params.get("search", "").strip()
     ordering = request.query_params.get("ordering", "-published_at")
 
-    videos = Video.objects.filter(is_active=True).select_related("chapter__subject__class_ref")
+    videos = maths_videos().select_related("chapter__subject__class_ref")
     if request.query_params.get("subject"):
         videos = videos.filter(chapter__subject_id=request.query_params["subject"])
     if q:
@@ -36,7 +56,7 @@ def all_videos(request):
             Q(title__icontains=q) |
             Q(description__icontains=q)
         )
-        
+
     allowed_ordering = {
         "published_at": "published_at",
         "-published_at": "-published_at",
@@ -54,26 +74,26 @@ def all_videos(request):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def classes_list(request):
-    data = Class.objects.filter(is_active=True)
+    data = maths_levels()
     return Response(ClassSerializer(data, many=True).data)
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def class_detail(request, class_id):
-    cls = get_object_or_404(Class, id=class_id, is_active=True)
+    cls = get_object_or_404(maths_levels(), id=class_id, is_active=True)
     return Response(ClassSerializer(cls).data)
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def subject_detail(request, subject_id):
-    subject = get_object_or_404(Subject, pk=subject_id, is_active=True)
+    subject = get_object_or_404(maths_subjects(), pk=subject_id, is_active=True)
     return Response({**SubjectSerializer(subject).data, "class_ref": ClassSerializer(subject.class_ref).data})
 
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def chapters_list(request):
-    chapters = Chapter.objects.filter(is_active=True).select_related("subject")
+    chapters = maths_chapters().select_related("subject")
     if request.query_params.get("subject"):
         chapters = chapters.filter(subject_id=request.query_params["subject"])
     return Response(ChapterSerializer(chapters, many=True).data)
@@ -82,7 +102,7 @@ def chapters_list(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def chapter_detail(request, chapter_id):
-    chapter = get_object_or_404(Chapter, pk=chapter_id, is_active=True)
+    chapter = get_object_or_404(maths_chapters(), pk=chapter_id, is_active=True)
     subject = chapter.subject
     return Response({
         **ChapterSerializer(chapter).data,
@@ -96,39 +116,39 @@ def subjects_list(request):
     """
     Return all active subjects (admin + dashboard use)
     """
-    subjects = Subject.objects.filter(is_active=True).select_related("class_ref").order_by("order")
+    subjects = maths_subjects().select_related("class_ref").order_by("order")
     serializer = SubjectSerializer(subjects, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def subjects_by_class(request, class_id):
-    data = Subject.objects.filter(class_ref__id=class_id, is_active=True)
+    data = maths_subjects().filter(class_ref__id=class_id, is_active=True)
     return Response(SubjectSerializer(data, many=True).data)
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def chapters_by_subject(request, subject_id):
-    data = Chapter.objects.filter(subject_id=subject_id, is_active=True)
+    data = maths_chapters().filter(subject_id=subject_id, is_active=True)
     return Response(ChapterSerializer(data, many=True).data)
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def videos_by_chapter(request, chapter_id):
-    videos = Video.objects.filter(chapter_id=chapter_id,is_active=True).select_related("chapter__subject__class_ref")
+    videos = maths_videos().filter(chapter_id=chapter_id,is_active=True).select_related("chapter__subject__class_ref")
     serializer = VideoSerializer(videos, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def video_detail(request, video_id):
-    video = get_object_or_404(Video, id=video_id, is_active=True)
+    video = get_object_or_404(maths_videos(), id=video_id, is_active=True)
     return Response(VideoDetailSerializer(video).data)
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def trending_videos(request):
-    data = Video.objects.filter(is_trending=True, is_active=True)
+    data = maths_videos().filter(is_trending=True, is_active=True)
     return Response(VideoSerializer(data, many=True).data)
 
 
@@ -136,7 +156,7 @@ def trending_videos(request):
 @permission_classes([AllowAny])
 def search_subjects(request):
     q = request.query_params.get("q", "")
-    subjects = Subject.objects.filter(name__icontains=q)
+    subjects = maths_subjects().filter(name__icontains=q)
     serializer = SubjectSerializer(subjects, many=True)
     return Response(serializer.data)
 
@@ -144,7 +164,7 @@ def search_subjects(request):
 @permission_classes([AllowAny])
 def search_chapters(request):
     q = request.query_params.get("q", "")
-    chapters = Chapter.objects.filter(name__icontains=q)
+    chapters = maths_chapters().filter(name__icontains=q)
     serializer = ChapterSerializer(chapters, many=True)
     return Response(serializer.data)
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { AuthPromptProvider } from "./context/AuthPromptContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
@@ -8,23 +8,15 @@ import ScrollToTop from "./components/ScrollToTop.jsx";
 import MiniPlayer from "./components/MiniPlayer.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Home from "./pages/Home.jsx";
-const ClassesPage = React.lazy(() => import("./pages/ClassesPage.jsx"));
+const Curriculum = React.lazy(() => import("./pages/Curriculum.jsx"));
 const VideosPage = React.lazy(() => import("./pages/VideosPage.jsx"));
 const WatchHistoryPage = React.lazy(() => import("./pages/WatchHistoryPage.jsx"));
 const FavoritesPage = React.lazy(() => import("./pages/FavoritesPage.jsx"));
 const ContinueWatchingPage = React.lazy(() => import("./pages/ContinueWatchingPage.jsx"));
-const ClassPage = React.lazy(() => import("./pages/ClassPage.jsx"));
-const SubjectPage = React.lazy(() => import("./pages/SubjectPage.jsx"));
-const CollegePage = React.lazy(() => import("./pages/CollegePage.jsx"));
-const ChapterPage = React.lazy(() => import("./pages/ChapterPage.jsx"));
 const VideoPage = React.lazy(() => import("./pages/VideoPage.jsx"));
-const SearchPage = React.lazy(() => import("./pages/SearchPage.jsx"));
 const NotesPage = React.lazy(() => import("./pages/NotesPage.jsx"));
 const UserPlaylistsPage = React.lazy(() => import("./pages/UserPlaylistsPage.jsx"));
 const AuthPage = React.lazy(() => import("./pages/AuthPage.jsx"));
-const ForgotPasswordPage = React.lazy(() => import("./pages/ForgotPasswordPage.jsx"));
-const ResetPasswordPage = React.lazy(() => import("./pages/ResetPasswordPage.jsx"));
-const VerifyEmailPage = React.lazy(() => import("./pages/VerifyEmailPage.jsx"));
 const AdminDashboard = React.lazy(() => import("./pages/AdminDashboard.jsx"));
 const ProfilePage = React.lazy(() => import("./pages/ProfilePage.jsx"));
 const AboutPage = React.lazy(() => import("./pages/AboutPage.jsx"));
@@ -35,14 +27,21 @@ const NotFound = React.lazy(() => import("./pages/NotFound.jsx"));
 
 function ConnectionStatus() {
   const [starter, setStarter] = React.useState(false);
+  const [offline,setOffline]=React.useState(false);
+  React.useEffect(()=>{
+    const warn=()=>setOffline(true);
+    window.addEventListener("learnvanta:offlineLogout",warn);
+    return ()=>window.removeEventListener("learnvanta:offlineLogout",warn);
+  },[]);
   React.useEffect(() => {
     const show = () => setStarter(true);
     window.addEventListener('learnvanta:starter', show);
     return () => window.removeEventListener('learnvanta:starter', show);
   }, []);
+  if (offline) return <aside role="status" className="catalog-status">Signed out on this device. Server sign-out could not be confirmed.<button onClick={()=>setOffline(false)}>Dismiss</button></aside>;
   if (!starter) return null;
   return <aside role="status" className="catalog-status">
-    Starter lessons only. Reconnect to save your progress.
+    Demo library · Account sync unavailable.
     <button onClick={() => window.location.reload()}>Retry</button>
   </aside>;
 }
@@ -58,7 +57,7 @@ const App = () => (
             <React.Suspense fallback={<p className="loading-screen" role="status">Loading page…</p>}>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/classes" element={<ClassesPage />} />
+              <Route path="/classes" element={<Curriculum />} />
               <Route path="/videos" element={<VideosPage />} />
               {/* Protected routes - require login */}
               <Route
@@ -85,12 +84,12 @@ const App = () => (
                   </ProtectedRoute>
                 }
               />
-              <Route path="/class/:classId" element={<ClassPage />} />
-              <Route path="/college" element={<CollegePage />} />
-              <Route path="/subject/:subjectId" element={<SubjectPage />} />
-              <Route path="/chapter/:chapterId" element={<ChapterPage />} />
+              <Route path="/class/:classId" element={<Curriculum />} />
+              <Route path="/college" element={<Navigate to="/class/class-college" replace />} />
+              <Route path="/subject/:subjectId" element={<Curriculum />} />
+              <Route path="/chapter/:chapterId" element={<Curriculum />} />
               <Route path="/video/:videoId" element={<VideoPage />} />
-              <Route path="/search" element={<SearchPage />} />
+              <Route path="/search" element={<VideosPage />} />
               <Route
                 path="/notes"
                 element={
@@ -110,9 +109,9 @@ const App = () => (
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/forgot-password" element={<AuthPage />} />
+              <Route path="/reset-password" element={<AuthPage />} />
+              <Route path="/verify-email" element={<AuthPage />} />
               {/* Admin route - protected, requires admin role */}
               <Route
                 path="/admin"

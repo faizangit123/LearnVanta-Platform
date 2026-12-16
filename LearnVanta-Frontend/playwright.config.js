@@ -15,6 +15,6 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 5181 --strictPort',
     url: 'http://127.0.0.1:5181',
-    env: { VITE_API_BASE_URL: 'http://127.0.0.1:8013' },
+    env: { VITE_API_BASE_URL: 'http://127.0.0.1:8014' },
   }
 });

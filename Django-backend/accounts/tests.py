@@ -25,3 +25,25 @@ class AccountTests(APITestCase):
         self.assertEqual(self.client.get(base + "profile/").status_code, 401)
         self.client.credentials()
         self.assertEqual(self.client.post(base + "password-reset/confirm/", data).status_code, 400)
+
+    def test_logout_revokes_token_and_login_preserves_spaces(self):
+        base = "/api/v1/auth/"
+        credentials = {"email": "case@example.com", "password": " " + token_urlsafe(20) + " "}
+        self.client.post(base + "register/", {**credentials, "name": "Test learner"})
+        self.client.post(base + "verify-email/", {"token": EmailVerificationToken.objects.get().token})
+        response = self.client.post(base + "login/", {**credentials, "email": "CASE@example.com"})
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + response.data["token"])
+        self.assertEqual(self.client.post(base + "logout/").status_code, 200)
+        self.assertEqual(self.client.get(base + "profile/").status_code, 401)
+        self.client.credentials()
+        credentials["password"] = credentials["password"].strip()
+        self.assertEqual(self.client.post(base + "login/", credentials).status_code, 401)
+
+    def test_mail_failure_allows_retry(self):
+        from unittest.mock import patch
+        data = {"email": "retry@example.com", "password": token_urlsafe(20), "name": "Test"}
+        with patch("accounts.views.send_mail", return_value=0):
+            response = self.client.post("/api/v1/auth/register/", data)
+        self.assertEqual(response.status_code, 503)
+        self.assertFalse(EmailVerificationToken.objects.exists())
+        self.assertEqual(self.client.post("/api/v1/auth/register/", data).status_code, 201)

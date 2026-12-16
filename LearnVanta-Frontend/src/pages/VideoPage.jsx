@@ -157,12 +157,12 @@ const VideoPage = () => {
 
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const videoPlayerRef = useRef(null);
-  
+
   const { isAuthenticated } = useAuth();
   const { showLoginPrompt } = useAuthPrompt();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { addToHistory } = useWatchHistory();
-  const { progress, isLoading: loadingProgress, updateProgress, forceUpdateProgress } = useWatchProgress(videoId);
+  const { progress, status: saveStatus, isLoading: loadingProgress, updateProgress, forceUpdateProgress } = useWatchProgress(videoId);
   const { openMiniPlayer } = useMiniPlayer();
   const isVideoFavorite = isFavorite(videoId);
 
@@ -183,19 +183,24 @@ const VideoPage = () => {
     if (video?.id === videoId) addToHistory(video);
   }, [video, videoId, addToHistory]);
 
-  const handleVideoTimeUpdate = (currentTime, duration) => {
+  const handleVideoTimeUpdate = (currentTime, duration, force = false) => {
     if (!Number.isFinite(duration) || duration <= 0) return;
     lastTime.current = [currentTime, duration];
     setCurrentVideoTime(Math.floor(currentTime));
-    updateProgress(currentTime, duration);
+    updateProgress(currentTime, duration, force);
   };
 
   useEffect(() => {
     const save = () => {
       if (lastTime.current) forceUpdateProgress(...lastTime.current);
     };
+    const hide = () => {if(document.hidden) save();};
+    document.addEventListener('visibilitychange',hide);
+    window.addEventListener('learnvanta:signout', save);
     window.addEventListener('pagehide', save);
     return () => {
+      document.removeEventListener('visibilitychange',hide);
+      window.removeEventListener('learnvanta:signout', save);
       window.removeEventListener('pagehide', save);
       save();
       lastTime.current = null;
@@ -246,8 +251,7 @@ const VideoPage = () => {
             <span className="breadcrumb-separator">/</span>
             <Link to={`/class/${classData.id}`} className="breadcrumb-link">{classData.name}</Link>
             <span className="breadcrumb-separator">/</span>
-            <Link to={`/subject/${subject.id}`} className="breadcrumb-link">{subject.name}</Link>
-            <span className="breadcrumb-separator">/</span>
+
             <Link to={`/chapter/${chapter.id}`} className="breadcrumb-link">{chapter.name}</Link>
             <span className="breadcrumb-separator">/</span>
             <span className="breadcrumb-current">Video</span>
@@ -265,10 +269,11 @@ const VideoPage = () => {
               <VideoPlayer 
                video={video} 
                ref={player} key={videoId}
-               initialTime={search.has("t") ? Number(search.get("t")) : progress.currentTime}
+               initialTime={search.has("t") ? Number(search.get("t")) : progress.percentage >= 100 ? 0 : progress.currentTime}
                onTimeUpdate={handleVideoTimeUpdate}
 
                />
+              <div className="lv-progress"><progress max="100" value={progress.percentage} aria-label="Lesson progress"/><span>{progress.percentage}% · {saveStatus==="device"?"On this device":saveStatus==="unavailable"?"Sync unavailable":"Lesson progress"}</span></div>
               {/* Video Info */}
               <div className="video-info">
                 <div className="video-tags-row">
@@ -282,7 +287,7 @@ const VideoPage = () => {
                   ))}
                 </div>
                 <h1 className="video-page-title">{video.title}</h1>
-                
+
                 <div className="video-stats">
                   <div className="video-stats-left">
                     <span className="stat-item">
@@ -338,10 +343,10 @@ const VideoPage = () => {
                   </div>
                 </div>
 
-                <div className="video-description-box">
+                {video.description && video.description !== video.title && <div className="video-description-box">
                   <h3>Description</h3>
                   <p>{video.description}</p>
-                </div>
+                </div>}
 
                 {video.youtube_id && (
                 <a className="btn btn-outline btn-sm" href={'https://www.youtube.com/watch?v=' + video.youtube_id}

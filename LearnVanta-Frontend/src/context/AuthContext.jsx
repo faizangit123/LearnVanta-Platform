@@ -19,7 +19,6 @@ import {
 
 import {
   getAuthToken,
-  clearAllTokens,
   apiRequest,
 } from "../config/api.js";
 
@@ -68,6 +67,7 @@ export const AuthProvider = ({ children }) => {
 
         // setUser(userData);
         // localStorage.setItem("edustream_user", JSON.stringify(userData));
+        if (token !== getAuthToken()) return;
         const normalizedUser = {...userData,
           name: userData.first_name || userData.username || userData.email,
           isAdmin: userData.is_admin ?? userData.is_staff ?? userData.is_superuser ?? false,
@@ -86,8 +86,15 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem("edustream_user");
     };
     window.addEventListener("learnvanta:expired", expire);
+    const sync = event => {
+      if (event.key === "token" || event.key === null) window.location.reload();
+    };
+    window.addEventListener("storage",sync);
     initAuth();
-    return () => window.removeEventListener("learnvanta:expired", expire);
+    return () => {
+      window.removeEventListener("storage",sync);
+      window.removeEventListener("learnvanta:expired", expire);
+    };
   }, []);
 
   // ============================================
@@ -113,16 +120,12 @@ export const AuthProvider = ({ children }) => {
   // ============================================
   // LOGOUT
   // ============================================
-  const logout = useCallback(async () => {
-    try {
-      await logoutUser();
-    } catch {
-      // ignore network errors
-    }
-
+  const logout = useCallback(() => {
+    window.dispatchEvent(new Event("learnvanta:signout"));
+    const revoke = logoutUser();
     setUser(null);
-    clearAllTokens();
     localStorage.removeItem("edustream_user");
+    return revoke.catch(() => window.dispatchEvent(new Event("learnvanta:offlineLogout")));
   }, []);
 
   // ============================================

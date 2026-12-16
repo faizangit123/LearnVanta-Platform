@@ -46,13 +46,13 @@ export const loginUser = async (email, password) => {
   // Token handling (DRF token or JWT)
   if (response.token) {
     setAuthToken(response.token);
-    localStorage.setItem("token", response.token);
+
   }
 
   if (response.access) {
     setAuthToken(response.access);
     setRefreshToken(response.refresh);
-    localStorage.setItem("token", response.access);
+
   }
 
   const user = normalizeUser(response.user);
@@ -180,15 +180,9 @@ export const deleteUser = id => apiRequest("/auth/admin/users/" + id + "/", {met
 // LOGOUT
 // ============================================
 
-export const logoutUser = async () => {
-  try {
-    await apiRequest("/auth/logout/", {
-      method: "POST",
-    });
-  } catch { /* Always clear local session on sign-out. */ }
- 
-
+export const logoutUser = () => {
+  // Capture the old authorization header before dropping local credentials.
+  const revoke = apiRequest("/auth/logout/", {method:"POST",keepalive:true});
   clearAllTokens();
-  localStorage.removeItem("token");
-  return { success: true };
+  return revoke;
 };

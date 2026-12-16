@@ -1,368 +1,94 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
+import {useState} from 'react';
+import {Link,Navigate,useLocation,useSearchParams} from 'react-router-dom';
+import {ArrowLeft,ArrowRight,Eye,EyeOff,LoaderCircle} from 'lucide-react';
+import {useAuth} from '../context/AuthContext';
+import {requestPasswordReset,resetPassword,resendVerificationEmail,verifyEmail} from '../services/authService';
+import Mark from '../components/layout/Mark';
+import Curve from '../components/Curve';
 
-const EyeIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-    <circle cx="12" cy="12" r="3"></circle>
-  </svg>
-);
-
-const EyeOffIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
-    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
-    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
-    <line x1="2" x2="22" y1="2" y2="22"></line>
-  </svg>
-);
-
-const LoaderIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-spin">
-    <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
-  </svg>
-);
-
-const HomeIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-    <polyline points="9 22 9 12 15 12 15 22"></polyline>
-  </svg>
-);
-
-const ArrowLeftIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m12 19-7-7 7-7"></path>
-    <path d="M19 12H5"></path>
-  </svg>
-);
-
-const GraduationCapIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-  </svg>
-);
-
-const AuthPage = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { login, signup, isAuthenticated } = useAuth();
-  
-  // Check if we're on the register route
-  const isRegisterRoute = location.pathname === "/register";
-  const [isLogin, setIsLogin] = useState(!isRegisterRoute);
-  
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [verificationSent, setVerificationSent] = useState(false);
-  const [verificationEmail, setVerificationEmail] = useState("");
-
-  // Redirect if already authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/");
-    }
-  }, [isAuthenticated, navigate]);
-
-  // Update isLogin when route changes
-  useEffect(() => {
-    setIsLogin(location.pathname !== "/register");
-    setError("");
-  }, [location.pathname]);
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-    setError("");
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
-
-    try {
-      if (isLogin) {
-        await login(formData.email, formData.password);
-        navigate("/");
-      } else {
-        if (formData.password !== formData.confirmPassword) {
-          throw new Error("Passwords do not match");
-        }
-        const result = await signup(formData.name, formData.email, formData.password);
-
-        // Normalize backend response
-        const verificationPending = result.verificationPending || result.verification_pending;
-        
-        // Check if verification is pending
-        if (verificationPending) {
-          setVerificationEmail(formData.email);
-          setVerificationSent(true);
-        } else {
-          navigate("/");
-        }
-      }
-    } catch (err) {
-      // Real API error support
-      setError(
-        err?.detail ||
-        err?.message ||
-        "Something went wrong. Please try again."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const toggleMode = () => {
-    setVerificationSent(false);
-    setError("");
-    if (isLogin) {
-      navigate("/register");
-    } else {
-      navigate("/login");
-    }
-  };
-
-  // Show verification sent screen
-  if (verificationSent) {
-    return (
-      <div className="auth-page">
-        <Link to="/" className="auth-back-home">
-          <ArrowLeftIcon />
-          <span>Back to Home</span>
-        </Link>
-
-        <div className="auth-container">
-          <div className="auth-header">
-            <Link to="/" className="auth-logo">
-              <div className="auth-logo-icon">
-                <GraduationCapIcon />
-              </div>
-              <span>LearnVanta</span>
-            </Link>
-          </div>
-
-          <div style={{ textAlign: "center", padding: "2rem 0" }}>
-            <div
-              style={{
-                width: "5rem",
-                height: "5rem",
-                borderRadius: "50%",
-                backgroundColor: "hsl(var(--success) / 0.1)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                margin: "0 auto 1.5rem",
-                fontSize: "2.5rem",
-              }}
-            >
-              ✉️
-            </div>
-            <h1 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.75rem" }}>
-              Verify your email
-            </h1>
-            <p style={{ color: "hsl(var(--foreground-secondary))", marginBottom: "1rem", lineHeight: 1.6 }}>
-              We've sent a verification link to<br />
-              <strong style={{ color: "hsl(var(--foreground))" }}>{verificationEmail}</strong>
-            </p>
-            <p style={{ fontSize: "0.875rem", color: "hsl(var(--foreground-secondary))", marginBottom: "1.5rem" }}>
-              Click the link in the email to activate your account.
-            </p>
-            <div style={{ 
-              backgroundColor: "hsl(var(--secondary))", 
-              padding: "1rem", 
-              borderRadius: "0.5rem",
-              marginBottom: "1.5rem",
-              textAlign: "left",
-            }}>
-              <p style={{ fontSize: "0.875rem", color: "hsl(var(--foreground-secondary))", margin: 0 }}>
-                <strong>Didn't receive the email?</strong><br />
-                • Check your spam folder<br />
-                • Make sure you entered the correct email<br />
-                • Wait a few minutes and try again
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                setVerificationSent(false);
-                setFormData({ name: "", email: "", password: "", confirmPassword: "" });
-              }}
-              className="btn btn-secondary btn-md"
-              style={{ width: "100%", justifyContent: "center" }}
-            >
-              Try Different Email
-            </button>
-            <div style={{ marginTop: "1rem" }}>
-              <Link to="/login" className="auth-switch">
-                Already verified? Sign in
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="auth-page">
-      {/* Back to Home Button */}
-      <Link to="/" className="auth-back-home">
-        <ArrowLeftIcon />
-        <span>Back to Home</span>
-      </Link>
-
-      <div className="auth-container">
-          {/* Header */}
-          <div className="auth-header">
-            <Link to="/" className="auth-logo">
-              <div className="auth-logo-icon">
-                <GraduationCapIcon />
-              </div>
-              <span>LearnVanta</span>
-            </Link>
-            <h1>{isLogin ? "Welcome back" : "Create your account"}</h1>
-            <p>
-              {isLogin
-                ? "Sign in to continue your learning journey"
-                : "Start your learning journey today"}
-            </p>
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="auth-form">
-            {error && (
-              <div className="auth-error">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" x2="12" y1="8" y2="12"></line>
-                  <line x1="12" x2="12.01" y1="16" y2="16"></line>
-                </svg>
-                {error}
-              </div>
-            )}
-
-            {!isLogin && (
-              <div className="form-group">
-                <label htmlFor="name">Full Name</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Your Name"
-                  className="input"
-                  required={!isLogin}
-                />
-              </div>
-            )}
-
-            <div className="form-group">
-              <label htmlFor="email">Email</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="name@example.com"
-                className="input"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
-              <div className="password-input-wrapper">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="input"
-                  required
-                  minLength={isLogin ? 1 : 8}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="password-toggle"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                </button>
-              </div>
-            </div>
-
-            {!isLogin && (
-              <div className="form-group">
-                <label htmlFor="confirmPassword">Confirm Password</label>
-                <input
-                  type="password"
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="input"
-                  required={!isLogin}
-                  minLength={isLogin ? 1 : 8}
-                />
-              </div>
-            )}
-
-            {isLogin && (
-              <div className="form-options">
-                <label className="checkbox-label">
-                  <input type="checkbox" />
-                  <span>Remember me</span>
-                </label>
-                <Link to="/forgot-password" className="forgot-link">
-                  Forgot password?
-                </Link>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="btn btn-primary btn-lg auth-submit"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <LoaderIcon />
-                  {isLogin ? "Signing in..." : "Creating account..."}
-                </>
-              ) : (
-                <>{isLogin ? "Sign In" : "Create Account"}</>
-              )}
-            </button>
-          </form>
-
-          {/* Footer */}
-          <div className="auth-footer">
-            <p>
-              {isLogin ? "Don't have an account?" : "Already have an account?"}
-              <button type="button" onClick={toggleMode} className="auth-switch">
-                {isLogin ? "Sign up" : "Sign in"}
-              </button>
-            </p>
-          </div>
-
-        </div>
-      </div>
-  );
+const titles={
+  '/login':['Welcome back','Sign in to pick up where you left off.','Sign in'],
+  '/register':['Create your account','Save lessons, track your progress and take notes.','Create account'],
+  '/forgot-password':['Forgot your password?','Enter your email to request a reset link.','Send reset link'],
+  '/reset-password':['Set a new password','Use at least eight characters.','Update password'],
+  '/verify-email':['Confirm your email','Confirm your address to finish creating your account.','Verify email'],
 };
-
-export default AuthPage;
+export default function AuthPage(){
+  const location=useLocation();
+  return <AccountForm key={location.pathname+location.search} location={location}/>;
+}
+function AccountForm({location}){
+  const [params]=useSearchParams();
+  const {login,signup,user}=useAuth();
+  const [show,reveal]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [resend,setResend]=useState('');
+  const path=location.pathname;
+  const [title,description,action]=titles[path];
+  const signIn=path==='/login', register=path==='/register', reset=path==='/reset-password', verify=path==='/verify-email';
+  const from=location.state?.from;
+  const back=from?.pathname?.match(/^\/(?![\\/])/) && !titles[from.pathname] ? from.pathname+(from.search||''):'/';
+  if(user && (signIn||register)) return <Navigate to={back} replace/>;
+  async function submit(e){
+    e.preventDefault();
+    if(busy) return;
+    const data=Object.fromEntries(new FormData(e.currentTarget));
+    const email=data.email?.trim();
+    const token=params.get('token');
+    setError(''); setBusy(true);
+    try {
+      if((register||reset) && data.password!==data.confirmPassword) throw Error('Passwords do not match.');
+      if((reset||verify) && !token) throw Error('This link is incomplete. Open the full link in your email.');
+      if(signIn) await login(email,data.password);
+      else if(register){
+        const account=await signup(data.name.trim(),email,data.password);
+        if(account.verificationPending){setResend(email);setNotice('Open the link sent to '+email+' to confirm your account.');}
+      } else if(reset){
+        await resetPassword(token,data.password);setNotice('Your password has changed. Sign in with your new password.');
+      } else if(verify){
+        await verifyEmail(token);setNotice('Email verified. You can now sign in.');
+      } else {
+        await requestPasswordReset(email);
+        setNotice('If an account exists for that email, a reset link will arrive shortly.');
+      }
+    } catch(err){
+      if(/verify your email/i.test(err.message)) setResend(email);
+      setError(err.message);
+    } finally {setBusy(false);}
+  }
+  async function sendAgain(){
+    setBusy(true);setError('');
+    try {await resendVerificationEmail(resend);setNotice('Check your inbox for the new link.');setResend('');}
+    catch(e){setError(e.message);}finally{setBusy(false);}
+  }
+  const secret=show?'text':'password';
+  return <main className="lv-access">
+    <aside className="lv-board"><Mark/><Curve/><div><p className="lv-label">Mathematics &nbsp; / &nbsp; Geometry</p><h2>Parametric surfaces</h2></div></aside>
+    <section className="lv-form-side">
+      <Link to="/" className="back-link"><ArrowLeft size={17}/> Back to lessons</Link>
+      <div className="lv-form">
+        <h1>{notice ? (reset||verify?'All set':'Check your email'):title}</h1>
+        <p role="status">{notice||description}</p>
+        {!notice && <form onSubmit={submit}>
+          {register && <label>Full name<input name="name" required maxLength={150} pattern=".*\S.*" autoComplete="name" placeholder="Your name"/></label>}
+          {!reset&&!verify&&<label>Email address<input type="email" name="email" autoComplete="email" maxLength={150} required placeholder="you@example.com" onChange={()=>setResend('')}/></label>}
+          {(signIn||register||reset) && <>
+            <div className="lv-secret"><label>Password<input name="password" required type={secret} autoComplete={signIn?'current-password':'new-password'} minLength={signIn?1:8} placeholder={signIn?'Enter your password':'At least 8 characters'}/></label>
+              <button type="button" aria-label={show?'Hide password':'Show password'} aria-pressed={show} onClick={()=>reveal(!show)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button>
+            </div>
+            {!signIn && <label>Confirm password<input type={secret} name="confirmPassword" autoComplete="new-password" required placeholder="Repeat your password"/></label>}
+          </>}
+          {signIn && <Link to="/forgot-password" state={location.state}>Forgot password?</Link>}
+          <button type="submit" className="ink-btn" disabled={busy}>{busy?<LoaderCircle size={19} className="animate-spin"/>:<>{action} <ArrowRight size={18}/></>}</button>
+        </form>}
+        {error && <p role="alert">{error}</p>}
+        {resend && <button className="lv-resend" onClick={sendAgain} disabled={busy}>Resend verification link</button>}
+        <div className="lv-switch">{signIn?'New to LearnVanta? ':register?'Already registered? ':''}
+          <Link state={location.state} to={signIn?'/register':'/login'}>{signIn?'Create account':'Sign in'}</Link>
+        </div>
+      </div>
+    </section>
+  </main>;
+}

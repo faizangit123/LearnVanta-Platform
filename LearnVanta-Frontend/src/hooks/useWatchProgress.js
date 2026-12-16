@@ -1,98 +1,60 @@
+import {useState,useCallback,useEffect,useRef} from 'react';
+import {getWatchProgress,updateWatchProgress} from '../services/videoService';
+import {guestHistory,remember} from '../services/guestProgress';
+import {useAuth} from '../context/AuthContext';
+import {getAuthToken} from '../config/api';
 
+const blank={currentTime:0,duration:0,percentage:0};
 
+export function useWatchProgress(videoId) {
+  const {user}=useAuth();
+  const [progress,setProgress]=useState(blank);
+  const [status,setStatus]=useState('loading');
+  const nextSave=useRef(0);
+  const session=useRef(null);
+  const queue=useRef(Promise.resolve());
+  useEffect(()=>{
+    let active=true;
+    session.current=getAuthToken();
+    setStatus('loading');
+    nextSave.current=0;
+    if (!user) {
+      const row=guestHistory().find(item=>item.videoId===videoId);
+      setProgress(row ? {...row,percentage:row.progress} : blank);
+      setStatus('device');
+    } else {
+      getWatchProgress(videoId).then(data=>{
+        if(active){setProgress(data);setStatus('synced');}
+      }).catch(()=>{if(active){setProgress(blank);setStatus('unavailable');}});
+    }
+    return ()=>{active=false;};
+  },[user,videoId]);
 
-/**
- * Watch Progress Hook
- * 
- * Manages video watch progress using Django API.
- */
-
-import { useState, useCallback, useRef, useEffect } from "react";
-import * as videoService from "../services/videoService";
-import { useAuth } from "../context/AuthContext.jsx"; 
-
-export const useWatchProgress = (videoId) => {
-  const { isAuthenticated } = useAuth();
-
-  const [progress, setProgress] = useState({
-    currentTime: 0,
-    duration: 0,
-    percentage: 0,
-  });
-
-  const [isLoading, setIsLoading] = useState(true);
-  const lastUpdateRef = useRef(0);
-
-  // ============================================
-  // NORMALIZER (backend → frontend)
-  // ============================================
-  const normalizeProgress = (data = {}) => {
-    const currentTime = data.current_time ?? data.currentTime ?? 0;
-    const duration = data.duration ?? 0;
-    const percentage =
-      data.percentage ??
-      (duration > 0 ? Math.round((currentTime / duration) * 100) : 0);
-
-    return { currentTime, duration, percentage };
-  };
-
-  // ============================================
-  // LOAD PROGRESS
-  // ============================================
-  useEffect(() => {
-    let active = true;
-    lastUpdateRef.current = 0;
-    setIsLoading(true);
-    setProgress(normalizeProgress());
-    if (!videoId || !isAuthenticated) {
-      setIsLoading(false);
+  const save=useCallback((seconds,duration,force=false)=>{
+    if (!videoId||!Number.isFinite(seconds)||seconds<0||!Number.isFinite(duration)||duration<=0) return;
+    const currentTime=Math.min(seconds,duration);
+    const percentage=Math.floor(currentTime/duration*100);
+    setProgress({currentTime,duration,percentage});
+    if (!force && currentTime<duration && Date.now()<nextSave.current) return;
+    nextSave.current=Date.now()+(user ? 5000 : 1000);
+    if (!user) {
+      setStatus(remember(videoId,currentTime,duration)?'device':'unavailable');
       return;
     }
-    videoService.getWatchProgress(videoId)
-      .then(data => { if (active) setProgress(normalizeProgress(data)); })
-      .finally(() => { if (active) setIsLoading(false); });
-    return () => { active = false; };
-  }, [videoId, isAuthenticated]);
-
-  const updateProgress = useCallback(
-    async (currentTime, duration) => {
-      if (!videoId || !isAuthenticated) return;
-
-      const now = Date.now();
-      if (now - lastUpdateRef.current < 5000) return;
-      lastUpdateRef.current = now;
-
+    const token=session.current;
+    if(!token || token!==getAuthToken()) return;
+    const persist=async()=>{
+      if(token!==getAuthToken()) return;
       try {
-        const updated = await videoService.updateWatchProgress(
-          videoId,
-          currentTime,
-          duration
-        );
-        setProgress(normalizeProgress(updated));
-      } catch (error) {
-        console.error("Failed to update watch progress:", error);
-      }
-    },
-    [videoId, isAuthenticated]
-  );
+        await updateWatchProgress(videoId,currentTime,duration,force);
+        if(token===getAuthToken()) setStatus('synced');
+      } catch {if(token===getAuthToken()) setStatus('unavailable');}
+    };
+    queue.current=force ? persist() : queue.current.then(persist);
+    return queue.current;
+  },[user,videoId]);
 
-  // ============================================
-  // FORCE UPDATE (on exit/end)
-  // ============================================
-  const forceUpdateProgress = useCallback((currentTime, duration) => {
-    if (videoId && isAuthenticated) {
-      return videoService.updateWatchProgress(videoId, currentTime, duration, true)
-        .catch(error => console.error("Failed to save progress", error));
-    }
-  }, [videoId, isAuthenticated]);
-
-  return {
-    progress,
-    isLoading,
-
-    updateProgress,
-    forceUpdateProgress,
-  };
-};
-
+  const forceUpdateProgress=useCallback((t,d)=>save(t,d,true),[save]);
+  return {progress,status,isLoading:status==='loading',updateProgress:save,forceUpdateProgress};
+}
 export default useWatchProgress;
