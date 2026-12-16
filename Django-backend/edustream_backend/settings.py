@@ -71,6 +71,7 @@ SITE_ID = 1
 # --------------------------------------------------
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
+    'edustream_backend.maintenance.DuringTransfer',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -125,8 +126,9 @@ else:
         DATABASES = {
             "default": dj_database_url.parse(
                 DATABASE_URL,
-                conn_max_age=600,
-                ssl_require="render.com" in DATABASE_URL,
+                conn_max_age=60,
+                conn_health_checks=True,
+                ssl_require=any(domain in DATABASE_URL for domain in ("render.com", ".neon.tech")),
             )
         }
     else:

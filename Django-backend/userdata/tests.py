@@ -137,3 +137,24 @@ class LearnerTests(APITestCase):
         self.assertEqual({v["className"] for v in videos}, {row["name"] for row in levels})
         self.assertEqual({v["subjectName"] for v in videos}, {"Mathematics"})
         self.assertEqual(self.client.get(base + "videos/legacy/").status_code, 404)
+
+
+class CommentTests(APITestCase):
+    def test_public_comments_require_review_and_dont_leak_receipts(self):
+        call_command('seed_data', stdout=StringIO())
+        url = '/api/v1/userdata/discussion/vid-math11-1/'
+        self.assertEqual(self.client.post(url, {"message": "  "}, format='json').status_code, 400)
+        msg = self.client.post(url, {"message": "Can we try another set?"}, format='json')
+        self.assertEqual(msg.status_code, 201)
+        path = '/api/v1/userdata/comments/' + str(msg.data['id']) + '/'
+        self.assertEqual(self.client.get(url).data, [])
+        self.assertEqual(self.client.patch(path).status_code, 401)
+        self.assertEqual(self.client.delete(path, {'receipt': 'wrong'}, format='json').status_code, 404)
+        teacher = User.objects.create_user(username='reviewer', email='teacher@example.org', is_staff=True)
+        self.client.force_authenticate(teacher)
+        self.assertEqual(self.client.patch(path).status_code, 200)
+        self.client.force_authenticate(None)
+        public = self.client.get(url).data
+        self.assertEqual(len(public), 1)
+        self.assertEqual(set(public[0]), {'id', 'created_at', 'message', 'approved'})
+        self.assertEqual(self.client.delete(path, {'receipt': msg.data['receipt']}, format='json').status_code, 204)

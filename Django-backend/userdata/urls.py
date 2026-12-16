@@ -1,7 +1,9 @@
 from django.urls import path
-from . import views
+from . import views, comments
 
 urlpatterns = [
+    path("discussion/<str:video_id>/", comments.Discussion.as_view()),
+    path("comments/<uuid:comment_id>/", comments.Moderate.as_view()),
     # ---------------------------
     # WATCH HISTORY
     # ---------------------------
