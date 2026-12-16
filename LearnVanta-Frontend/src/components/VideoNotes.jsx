@@ -120,98 +120,6 @@ const renderMarkdown = (text) => {
   return rendered;
 };
 
-const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) => {
-  const { isAuthenticated } = useAuth();
-  const { showLoginPrompt } = useAuthPrompt();
-  const { notes, isLoading, addNote, updateNote, deleteNote } = useVideoNotes(videoId);
-  const [newNoteContent, setNewNoteContent] = useState("");
-  const [editingNoteId, setEditingNoteId] = useState(null);
-  const [editContent, setEditContent] = useState("");
-  const [isAddingNote, setIsAddingNote] = useState(false);
-  const [includeTimestamp, setIncludeTimestamp] = useState(true);
-  const textareaRef = useRef(null);
-  const editTextareaRef = useRef(null);
-
-  // If user is not authenticated, show login prompt UI
-  if (!isAuthenticated) {
-    return (
-      <div className="video-notes-section">
-        <div className="notes-header">
-          <div className="notes-header-left">
-            <NoteIcon />
-            <h3>My Notes</h3>
-          </div>
-        </div>
-        <div className="notes-login-prompt" style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '2rem',
-          textAlign: 'center',
-          backgroundColor: 'hsl(var(--card))',
-          borderRadius: '0.75rem',
-          border: '1px solid hsl(var(--border))',
-        }}>
-          <div style={{
-            width: '3rem',
-            height: '3rem',
-            borderRadius: '50%',
-            backgroundColor: 'hsla(var(--primary), 0.1)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '1rem',
-          }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </div>
-          <h4 style={{ marginBottom: '0.5rem', color: 'hsl(var(--foreground))' }}>Login Required</h4>
-          <p style={{ color: 'hsl(var(--foreground-secondary))', marginBottom: '1rem', fontSize: '0.875rem' }}>
-            Sign in to take notes while watching videos
-          </p>
-          <button 
-            onClick={() => showLoginPrompt("notes")} 
-            className="btn btn-primary btn-sm"
-          >
-            Login to Add Notes
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // Focus textarea when adding note
-  useEffect(() => {
-    if (isAddingNote && textareaRef.current) {
-      textareaRef.current.focus();
-    }
-  }, [isAddingNote]);
-
-  // Keyboard shortcut handler
-  const handleKeyDown = (e, isEditing = false) => {
-    // Cmd/Ctrl + S to save
-    if ((e.metaKey || e.ctrlKey) && e.key === 's') {
-      e.preventDefault();
-      if (isEditing) {
-        handleSaveEdit(editingNoteId);
-      } else {
-        handleAddNote();
-      }
-    }
-    // Escape to cancel
-    if (e.key === 'Escape') {
-      if (isEditing) {
-        handleCancelEdit();
-      } else {
-        setIsAddingNote(false);
-        setNewNoteContent("");
-      }
-    }
-  };
-
   // Insert formatting at cursor
   const insertFormatting = (format, textareaRefToUse, content, setContent) => {
     const textarea = textareaRefToUse.current;
@@ -220,7 +128,7 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const selectedText = content.substring(start, end);
-    
+
     let insertText = '';
     let cursorOffset = 0;
 
@@ -251,9 +159,132 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
     }, 0);
   };
 
-  const handleAddNote = () => {
+  const EditorToolbar = ({ textareaRefToUse, content, setContent }) => (
+    <div className="note-editor-toolbar">
+      <button
+        type="button"
+        className="toolbar-btn"
+        onClick={() => insertFormatting('bold', textareaRefToUse, content, setContent)}
+        title="Bold (Cmd+B)"
+      >
+        <BoldIcon />
+      </button>
+      <button
+        type="button"
+        className="toolbar-btn"
+        onClick={() => insertFormatting('code', textareaRefToUse, content, setContent)}
+        title="Code"
+      >
+        <CodeIcon />
+      </button>
+      <button
+        type="button"
+        className="toolbar-btn"
+        onClick={() => insertFormatting('checklist', textareaRefToUse, content, setContent)}
+        title="Checklist"
+      >
+        <ChecklistIcon />
+      </button>
+      <div className="toolbar-spacer" />
+      <span className="toolbar-shortcut">⌘/Ctrl + S to save</span>
+    </div>
+  );
+
+const VideoNotes = ({ videoId, currentTime = null, onSeekToTime }) => {
+  const { isAuthenticated } = useAuth();
+  const { showLoginPrompt } = useAuthPrompt();
+  const { notes, isLoading, addNote, updateNote, deleteNote } = useVideoNotes(videoId);
+  const [newNoteContent, setNewNoteContent] = useState("");
+  const [editingNoteId, setEditingNoteId] = useState(null);
+  const [editContent, setEditContent] = useState("");
+  const [isAddingNote, setIsAddingNote] = useState(false);
+  const [includeTimestamp, setIncludeTimestamp] = useState(true);
+  const textareaRef = useRef(null);
+  const editTextareaRef = useRef(null);
+
+  useEffect(() => {
+    if (isAddingNote) textareaRef.current?.focus();
+  }, [isAddingNote]);
+
+  // If user is not authenticated, show login prompt UI
+  if (!isAuthenticated) {
+    return (
+      <div className="video-notes-section">
+        <div className="notes-header">
+          <div className="notes-header-left">
+            <NoteIcon />
+            <h3>My Notes</h3>
+          </div>
+        </div>
+        <div className="notes-login-prompt" style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '2rem',
+          textAlign: 'center',
+          backgroundColor: 'hsl(var(--card))',
+          borderRadius: '0.75rem',
+          border: '1px solid hsl(var(--border))',
+        }}>
+          <div style={{
+            width: '3rem',
+            height: '3rem',
+            borderRadius: '50%',
+            backgroundColor: 'hsl(var(--primary) / 0.1)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '1rem',
+          }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h4 style={{ marginBottom: '0.5rem', color: 'hsl(var(--foreground))' }}>Login Required</h4>
+          <p style={{ color: 'hsl(var(--foreground-secondary))', marginBottom: '1rem', fontSize: '0.875rem' }}>
+            Sign in to take notes while watching videos
+          </p>
+          <button 
+            onClick={() => showLoginPrompt("notes")} 
+            className="btn btn-primary btn-sm"
+          >
+            Login to Add Notes
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+
+
+  // Keyboard shortcut handler
+  const handleKeyDown = (e, isEditing = false) => {
+    // Cmd/Ctrl + S to save
+    if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+      e.preventDefault();
+      if (isEditing) {
+        handleSaveEdit(editingNoteId);
+      } else {
+        handleAddNote();
+      }
+    }
+    // Escape to cancel
+    if (e.key === 'Escape') {
+      if (isEditing) {
+        handleCancelEdit();
+      } else {
+        setIsAddingNote(false);
+        setNewNoteContent("");
+      }
+    }
+  };
+
+  const handleAddNote = async () => {
     if (newNoteContent.trim()) {
-      addNote(newNoteContent.trim(), includeTimestamp && currentTime !== null ? currentTime : null);
+      try { await addNote(newNoteContent.trim(), includeTimestamp ? currentTime : null); }
+      catch (error) { window.alert(error.message); return; }
       setNewNoteContent("");
       setIsAddingNote(false);
     }
@@ -264,9 +295,10 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
     setEditContent(note.content);
   };
 
-  const handleSaveEdit = (noteId) => {
+  const handleSaveEdit = async (noteId) => {
     if (editContent.trim()) {
-      updateNote(noteId, editContent.trim());
+      try { await updateNote(noteId, editContent.trim()); }
+      catch (error) { window.alert(error.message); return; }
     }
     setEditingNoteId(null);
     setEditContent("");
@@ -284,37 +316,6 @@ const VideoNotes = ({ videoId, videoTitle, currentTime = null, onSeekToTime }) =
   };
 
   // Toolbar component
-  const EditorToolbar = ({ textareaRefToUse, content, setContent, onSave }) => (
-    <div className="note-editor-toolbar">
-      <button 
-        type="button"
-        className="toolbar-btn" 
-        onClick={() => insertFormatting('bold', textareaRefToUse, content, setContent)}
-        title="Bold (Cmd+B)"
-      >
-        <BoldIcon />
-      </button>
-      <button 
-        type="button"
-        className="toolbar-btn"
-        onClick={() => insertFormatting('code', textareaRefToUse, content, setContent)}
-        title="Code"
-      >
-        <CodeIcon />
-      </button>
-      <button 
-        type="button"
-        className="toolbar-btn"
-        onClick={() => insertFormatting('checklist', textareaRefToUse, content, setContent)}
-        title="Checklist"
-      >
-        <ChecklistIcon />
-      </button>
-      <div className="toolbar-spacer" />
-      <span className="toolbar-shortcut">⌘/Ctrl + S to save</span>
-    </div>
-  );
-
   if (isLoading) {
     return (
       <div className="video-notes-section">

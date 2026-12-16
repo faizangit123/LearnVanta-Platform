@@ -13,10 +13,7 @@ import {
   getAuthToken
 } from "../config/api.js";
 
-import {
-  logActivity,
-  ACTIVITY_TYPES
-} from "./activityLogService.js";
+
 
 
 /* ===============================
@@ -60,11 +57,7 @@ export const loginUser = async (email, password) => {
 
   const user = normalizeUser(response.user);
 
-  logActivity(ACTIVITY_TYPES.USER_LOGIN, {
-    userId: user.id,
-    userName: user.name,
-    userEmail: user.email,
-  });
+
 
   return user;
 };
@@ -85,7 +78,7 @@ export const registerUser = async (name, email, password) => {
 
   return {
     ...normalizeUser(response.user),
-    verificationPending: true
+    verificationPending: !response.user.email_verified
   };
 };
 
@@ -130,9 +123,14 @@ export const resetPassword = async (token, newPassword) => {
 // ============================================
 
 export const updateUserProfile = async (updates) => {
+  let body = JSON.stringify(updates);
+  if (updates.avatar instanceof File) {
+    body = new FormData();
+    body.append('avatar', updates.avatar);
+  }
   const response = await apiRequest("/auth/profile/", {
     method: "PATCH",
-    body: JSON.stringify(updates),
+    body,
   });
 
   return normalizeUser(response);
@@ -169,20 +167,14 @@ export const validateSession = async () => {
 };
 
 // ============================================
-// ADMIN USERS (not implemented in backend)
+// ADMIN USERS
 // ============================================
 
-export const getAllUsers = async () => {
-  throw new Error("Admin users API not implemented on backend");
-};
-
-export const updateUserRole = async () => {
-  throw new Error("Admin users API not implemented on backend");
-};
-
-export const deleteUser = async () => {
-  throw new Error("Admin users API not implemented on backend");
-};
+export const getAllUsers = async () => (await apiRequest("/auth/admin/users/")).map(normalizeUser);
+export const updateUserRole = (id, role) => apiRequest("/auth/admin/users/" + id + "/", {
+  method: "PATCH", body: JSON.stringify({role}),
+});
+export const deleteUser = id => apiRequest("/auth/admin/users/" + id + "/", {method: "DELETE"});
 
 // ============================================
 // LOGOUT
@@ -193,7 +185,7 @@ export const logoutUser = async () => {
     await apiRequest("/auth/logout/", {
       method: "POST",
     });
-  } catch {}
+  } catch { /* Always clear local session on sign-out. */ }
  
 
   clearAllTokens();

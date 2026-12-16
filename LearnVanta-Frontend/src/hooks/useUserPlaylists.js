@@ -8,7 +8,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
-import { API_ENDPOINTS, apiRequest } from "../config/api.js";
+import { apiRequest } from "../config/api.js";
 // Only used for UI preview, not data source
 
 // ============================================
@@ -32,6 +32,7 @@ const USER_PLAYLIST_ENDPOINTS = {
 
 const normalizePlaylist = (playlist) => ({
   id: playlist.id,
+  videos: playlist.videos ?? [],
   name: playlist.name || playlist.title,
   description: playlist.description || "",
   videoIds: Array.isArray(playlist.videoIds)
@@ -54,7 +55,7 @@ const normalizePlaylist = (playlist) => ({
 // ============================================
 
 export const useUserPlaylists = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   const [playlists, setPlaylists] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -106,7 +107,7 @@ const createPlaylist = useCallback(
       {
         method: "POST",
         body: JSON.stringify({
-          title: title.trim(),
+          name: title.trim(),
           description: description.trim(),
         }),
       }
@@ -124,9 +125,14 @@ const createPlaylist = useCallback(
   // UPDATE PLAYLIST
   // ============================================
 
- const updatePlaylist = useCallback(async () => {
-  throw new Error("Playlist update not supported yet");
-}, []);
+  const updatePlaylist = useCallback(async (id, fields) => {
+    const data = await apiRequest(USER_PLAYLIST_ENDPOINTS.detail(id), {
+      method: "PATCH", body: JSON.stringify(fields),
+    });
+    const updated = normalizePlaylist(data);
+    setPlaylists(prev => prev.map(p => p.id === id ? updated : p));
+    return updated;
+  }, []);
 
   // ============================================
   // DELETE PLAYLIST
@@ -232,7 +238,7 @@ const createPlaylist = useCallback(
 
   return {
     ...playlist,
-    videos: [],
+    videos: playlist.videos,
     videoCount: playlist.videoIds.length,
   };
 };

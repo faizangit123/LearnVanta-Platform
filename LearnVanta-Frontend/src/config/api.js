@@ -5,8 +5,9 @@
 // ============================================
 
 export const API_CONFIG = {
-  // ✅ FIX: Local fallback now includes /api/v1 to match Django URL structure
-  baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  baseUrl: (import.meta.env.VITE_API_BASE_URL?.trim() || (import.meta.env.DEV
+    ? 'http://localhost:8000'
+    : 'https://learnvanta-platform.onrender.com')).replace(/\/+$/, '').replace(/(?:\/api(?:\/v1)?)?$/, '/api/v1'),
   useMock: false,
   timeout: 30000,
   apiPrefix: '',
@@ -156,94 +157,67 @@ export const clearAllTokens = () => {
 // API REQUEST HELPER
 // ============================================
 
-export const apiRequest = async (endpoint, options = {}) => {
-  const url = `${API_CONFIG.baseUrl}${API_CONFIG.apiPrefix}${endpoint}`;
-  const token = getAuthToken();
+const pending = new Map();
+let useStarterUntil = 0;
+const isCatalog = endpoint => /^\/content\/(classes|subjects|chapters|videos)\//.test(endpoint);
+const anonymousAuth = /^\/auth\/(login|register|verify-email|resend-verification|password-reset)\//;
 
+export const apiRequest = (endpoint, options = {}) => {
+  const catalog = isCatalog(endpoint) && (!options.method || options.method === 'GET');
+  if (!catalog) return request(endpoint, options, false);
+  if (Date.now() < useStarterUntil) {
+    return import("./starter.js").then(({starterData}) => starterData(endpoint) ?? request(endpoint, options, true));
+  }
+  if (!pending.has(endpoint)) {
+    pending.set(endpoint, request(endpoint, options, true)
+      .finally(() => pending.delete(endpoint)));
+  }
+  return pending.get(endpoint);
+};
+
+async function request(endpoint, options, catalog) {
+  const token = catalog || anonymousAuth.test(endpoint) ? null : getAuthToken();
   const headers = {
-    'Content-Type': 'application/json',
-    ...(token && {
-      'Authorization': token.split('.').length === 3
-        ? `Bearer ${token}`   // JWT
-        : `Token ${token}`    // DRF Token auth
-    }),
+    ...(options.body && !(options.body instanceof FormData) && {'Content-Type': 'application/json'}),
+    ...(token && {Authorization: 'Token ' + token}),
     ...options.headers,
   };
-
-  if (options.body instanceof FormData) {
-    delete headers['Content-Type'];
-  }
-
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.timeout);
-
+  const timer = setTimeout(() => controller.abort(), catalog ? 4500 : endpoint === "/auth/profile/" && !options.method ? 7500 : API_CONFIG.timeout);
   try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      signal: controller.signal,
-    });
-
-    clearTimeout(timeoutId);
-
-    if (response.status === 401) {
-      const refreshed = await attemptTokenRefresh();
-      if (refreshed) return apiRequest(endpoint, options);
-      clearAllTokens();
-      throw new Error('Session expired. Please login again.');
-    }
-
+    const response = await fetch(getApiUrl(endpoint), {...options, headers, signal: controller.signal});
+    if (response.status === 204) return {success: true};
+    const data = await response.json().catch(() => null);
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.detail || error.message || `Request failed (${response.status})`);
+      if (response.status === 401 && token && token === getAuthToken()) {
+        clearAllTokens();
+        window.dispatchEvent(new Event('learnvanta:expired'));
+      }
+      const message = data?.detail || data?.error || data?.message ||
+        Object.values(data ?? {}).flat().join(' ') || 'Request failed (' + response.status + ')';
+      throw Object.assign(new Error(message), {status: response.status});
     }
-
-    if (response.status === 204) {
-      return { success: true };
-    }
-
-    return response.json();
+    if (data === null) throw new Error('The server returned an unreadable response.');
+    return data;
   } catch (error) {
-    clearTimeout(timeoutId);
-    if (error.name === 'AbortError') {
-      throw new Error('Request timeout. Please try again.');
+    if (catalog && (!error.status || error.status >= 500)) {
+      const {starterData} = await import('./starter.js');
+      const result = starterData(endpoint);
+      if (result !== undefined) {
+        // Avoid another cold-start timeout for every navigation through the same lessons.
+        useStarterUntil = Date.now() + 30000;
+        window.dispatchEvent(new Event('learnvanta:starter'));
+        return result;
+      }
+    }
+    if (error.name === 'AbortError' || error instanceof TypeError || error.status >= 500) {
+      throw new Error('The learning server is unavailable. Please try again shortly.');
     }
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
-};
-
-// ============================================
-// TOKEN REFRESH
-// ============================================
-
-const attemptTokenRefresh = async () => {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return false;
-
-  try {
-    const response = await fetch(
-      `${API_CONFIG.baseUrl}${API_CONFIG.apiPrefix}${API_ENDPOINTS.auth.tokenRefresh}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh: refreshToken }),
-      }
-    );
-
-    if (!response.ok) return false;
-
-    const data = await response.json();
-    if (data.access) {
-      setAuthToken(data.access);
-      if (data.refresh) setRefreshToken(data.refresh);
-      return true;
-    }
-
-    return false;
-  } catch {
-    return false;
-  }
-};
+}
 
 // ============================================
 // UTILITIES

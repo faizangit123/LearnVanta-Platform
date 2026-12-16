@@ -163,21 +163,27 @@ const [subject, setSubject] = useState(null);
 const [classData, setClassData] = useState(null);
 const [videos, setVideos] = useState([]);
 
-useEffect(() => {
-  Promise.all([
-    apiRequest(`/content/chapters/${chapterId}/`),
+const [pending, setPending] = useState(true);
+  useEffect(() => {
+  let active = true;
+    setPending(true);
+    Promise.all([
+    apiRequest(`/content/chapters/detail/${chapterId}/`),
     apiRequest(`/content/videos/chapter/${chapterId}/`),
   ])
     .then(([chapterData, videosData]) => {
+      if (!active) return;
       setChapter(chapterData);
       setSubject(chapterData.subject || null);
       setClassData(chapterData.subject?.class_ref || null);
       setVideos(videosData || []);
     })
     .catch(() => {
+      if (!active) return;
       setChapter(null);
-    });
-}, [chapterId]);
+    }).finally(() => { if (active) setPending(false); });
+    return () => { active = false; };
+  }, [chapterId]);
 
   
   // Resources state - fetched from resource service
@@ -205,6 +211,7 @@ useEffect(() => {
   // Check if any resources exist (either from service or embedded in chapter)
   const hasResources = resources.notes || resources.practice || resources.formulas || chapter?.resources;
 
+  if (pending) return <MainLayout><p role="status" className="loading-screen">Loading lessons…</p></MainLayout>;
   if (!chapter || !subject || !classData) {
     return (
       <MainLayout>

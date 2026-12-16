@@ -38,18 +38,21 @@ class WatchHistorySerializer(serializers.ModelSerializer):
     video_id = serializers.CharField(source='video.id', read_only=True)
     title = serializers.CharField(source='video.title', read_only=True)
     thumbnail = serializers.CharField(source='video.thumbnail', read_only=True)
-    duration = serializers.FloatField(source='video.duration', read_only=True)
+    duration = serializers.CharField(source='video.duration', read_only=True)
     chapter_name = serializers.CharField(source='video.chapter.name', read_only=True)
+    chapterId = serializers.CharField(source="video.chapter_id", read_only=True)
+    subjectId = serializers.CharField(source="video.chapter.subject_id", read_only=True)
+    subjectName = serializers.CharField(source="video.chapter.subject.name", read_only=True)
     progress = serializers.IntegerField(source='progress_percentage', read_only=True)
 
     class Meta:
         model = WatchHistory
         fields = [
-            'video_id',
+            'id', 'video_id',
             'title',
             'thumbnail',
             'duration',
-            'chapter_name',
+            'chapter_name', 'chapterId', 'subjectId', 'subjectName',
             'progress',
             'watched_at'
         ]
@@ -61,7 +64,7 @@ class WatchHistorySerializer(serializers.ModelSerializer):
 # --------------------------------
 
 class WatchProgressSerializer(serializers.ModelSerializer):
-    currentTime = serializers.IntegerField(source="current_time")
+    currentTime = serializers.FloatField(source="current_time", read_only=True)
 
     class Meta:
         model = WatchProgress
@@ -79,20 +82,23 @@ class WatchProgressSerializer(serializers.ModelSerializer):
 # --------------------------------
 
 class FavoriteSerializer(serializers.ModelSerializer):
-    video_id = serializers.IntegerField(source='video.id', read_only=True)
+    video_id = serializers.CharField(source='video.id', read_only=True)
     title = serializers.CharField(source='video.title', read_only=True)
     thumbnail = serializers.CharField(source='video.thumbnail', read_only=True)
-    duration = serializers.FloatField(source='video.duration', read_only=True)
+    duration = serializers.CharField(source='video.duration', read_only=True)
     chapter_name = serializers.CharField(source='video.chapter.name', read_only=True)
+    chapterId = serializers.CharField(source="video.chapter_id", read_only=True)
+    subjectId = serializers.CharField(source="video.chapter.subject_id", read_only=True)
+    subjectName = serializers.CharField(source="video.chapter.subject.name", read_only=True)
 
     class Meta:
         model = Favorite
         fields = [
-            'video_id',
+            'id', 'video_id',
             'title',
             'thumbnail',
             'duration',
-            'chapter_name',
+            'chapter_name', 'chapterId', 'subjectId', 'subjectName',
             'added_at'
         ]
         read_only_fields = fields
@@ -105,13 +111,14 @@ class FavoriteSerializer(serializers.ModelSerializer):
 class NoteSerializer(serializers.ModelSerializer):
     video = serializers.PrimaryKeyRelatedField(
         queryset=Video.objects.all(), required=False)
+    lesson = VideoSerializer(source='video', read_only=True)
     chapter = serializers.SerializerMethodField()
     subject = serializers.SerializerMethodField()
 
-    isPinned = serializers.BooleanField(source="is_pinned")
-    isArchived = serializers.BooleanField(source="is_archived")
-    createdAt = serializers.DateTimeField(source="created_at")
-    updatedAt = serializers.DateTimeField(source="updated_at")
+    isPinned = serializers.BooleanField(source="is_pinned", required=False)
+    isArchived = serializers.BooleanField(source="is_archived", required=False)
+    createdAt = serializers.DateTimeField(source="created_at", read_only=True)
+    updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
 
     class Meta:
         model = Note
@@ -123,7 +130,7 @@ class NoteSerializer(serializers.ModelSerializer):
             'isArchived',
             'createdAt',
             'updatedAt',
-            'video',
+            'video', 'lesson',
             'chapter',
             'subject'
         ]
@@ -143,7 +150,12 @@ class NoteSerializer(serializers.ModelSerializer):
 # --------------------------------
 
 class UserPlaylistSerializer(serializers.ModelSerializer):
+    videos = serializers.SerializerMethodField()
     video_ids = serializers.SerializerMethodField()
+
+    def get_videos(self, obj):
+        items = obj.playlist_videos.select_related("video__chapter__subject__class_ref").order_by("order")
+        return VideoSerializer([item.video for item in items if item.video.is_active], many=True).data
     video_count = serializers.SerializerMethodField()
 
     class Meta:
@@ -152,7 +164,7 @@ class UserPlaylistSerializer(serializers.ModelSerializer):
             'id',
             'name',
             'description',
-            'video_ids',
+            'videos', 'video_ids',
             'video_count',
             'created_at',
             'updated_at'

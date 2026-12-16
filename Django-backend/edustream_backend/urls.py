@@ -17,6 +17,7 @@ urlpatterns = [
 
     # Health check
     path("api/health/", health_check),
+    path("", health_check),
 
     # API v1 (PUBLIC CONTRACT)
     path("api/v1/auth/", include("accounts.urls")),
@@ -40,4 +41,6 @@ def api_not_found(request, exception=None):
         {"error": "API endpoint not found"},
         status=404
     )
-    
+
+
+handler404 = api_not_found

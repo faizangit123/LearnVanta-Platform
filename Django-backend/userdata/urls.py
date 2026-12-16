@@ -27,14 +27,14 @@ urlpatterns = [
     # ---------------------------
     path("notes/", views.notes_list_create),
     path("notes/video/<str:video_id>/", views.notes_by_video, name="notes-by-video"),
-    path("notes/<str:note_id>/", views.note_detail),
+    path("notes/<uuid:note_id>/", views.note_detail),
 
     # ---------------------------
     # USER PLAYLISTS
     # ---------------------------
     path("playlists/", views.playlists_list, name="user-playlists"),
-    path("playlists/<str:playlist_id>/add-video/", views.playlists_add_video, name="playlist-add-video"),
-    path("playlists/<str:playlist_id>/remove-video/", views.playlists_remove_video, name="playlist-remove-video"),
-    path("playlists/<str:playlist_id>/reorder/", views.playlists_reorder, name="playlist-reorder"),
-    path("playlists/<str:playlist_id>/", views.playlist_detail),    
+    path("playlists/<uuid:playlist_id>/add-video/", views.playlists_add_video, name="playlist-add-video"),
+    path("playlists/<uuid:playlist_id>/remove-video/", views.playlists_remove_video, name="playlist-remove-video"),
+    path("playlists/<uuid:playlist_id>/reorder/", views.playlists_reorder, name="playlist-reorder"),
+    path("playlists/<uuid:playlist_id>/", views.playlist_detail),
 ]

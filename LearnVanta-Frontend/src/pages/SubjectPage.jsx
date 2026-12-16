@@ -90,21 +90,27 @@ const SubjectPage = () => {
   const [videos, setVideos] = useState([]);
 
     // REAL BACKEND LOAD
+  const [pending, setPending] = useState(true);
   useEffect(() => {
+    let active = true;
+    setPending(true);
     Promise.all([
-      apiRequest(`/content/subjects/${subjectId}/`),
+      apiRequest(`/content/subjects/detail/${subjectId}/`),
       apiRequest(`/content/chapters/?subject=${subjectId}`),
       apiRequest(`/content/videos/?subject=${subjectId}`),
     ])
       .then(([subjectData, chaptersData, videosData]) => {
+      if (!active) return;
         setSubject(subjectData);
         setClassData(subjectData.class_ref);
         setChapters(chaptersData || []);
         setVideos(videosData || []);
       })
       .catch(() => {
+      if (!active) return;
         setSubject(null);
-      });
+      }).finally(() => { if (active) setPending(false); });
+    return () => { active = false; };
   }, [subjectId]);
 
   //  if (!subject || !classData) {
@@ -146,6 +152,7 @@ const SubjectPage = () => {
     }
   ];
 
+  if (pending) return <MainLayout><p role="status" className="loading-screen">Loading lessons…</p></MainLayout>;
   if (!subject || !classData) {
     return (
       <MainLayout>

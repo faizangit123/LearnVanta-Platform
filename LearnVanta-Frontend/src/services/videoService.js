@@ -11,30 +11,26 @@ import { apiRequest, safeArray } from "../config/api.js";
 // NORMALIZERS
 // ============================================
 
-const normalizeHistory = (item) => ({
-  id: item.id,
-  videoId: item.video?.id,
-  title: item.video?.title,
-  thumbnail: item.video?.thumbnail,
-  duration: item.video?.duration,
-  chapterName: item.video?.chapter?.name,
-  watchedAt: item.watched_at,
-  progress: item.progress_percentage ?? 0,
+const normalizeLesson = item => ({
+  ...item,
+  videoId: item.video_id,
+  chapterName: item.chapter_name,
 });
 
-const normalizeProgress = (data) => ({
-  currentTime: data.current_time ?? 0,
+const normalizeHistory = item => ({
+  ...normalizeLesson(item),
+  watchedAt: item.watched_at,
+  progress: item.progress ?? 0,
+});
+
+const normalizeProgress = data => ({
+  currentTime: data.currentTime ?? 0,
   duration: data.duration ?? 0,
   percentage: data.percentage ?? 0,
 });
 
-const normalizeFavorite = (item) => ({
-  id: item.id,
-  videoId: item.video?.id,
-  title: item.video?.title,
-  thumbnail: item.video?.thumbnail,
-  duration: item.video?.duration,
-  chapterName: item.video?.chapter?.name,
+const normalizeFavorite = item => ({
+  ...normalizeLesson(item),
   addedAt: item.added_at,
 });
 
@@ -48,14 +44,13 @@ export const getWatchHistory = async () => {
 };
 
 export const addToWatchHistory = async (video) => {
-  const data = await apiRequest("/userdata/history/", {
+  await apiRequest("/userdata/history/", {
     method: "POST",
     body: JSON.stringify({
       video_id: video.id,   // correct key
     }),
   });
-
-  return safeArray(data).map(normalizeHistory);
+  return getWatchHistory();
 };
 
 export const removeFromWatchHistory = async (videoId) => {
@@ -67,7 +62,7 @@ export const removeFromWatchHistory = async (videoId) => {
 };
 
 export const clearWatchHistory = async () => {
-  // backend doesn't have bulk delete yet
+  await apiRequest("/userdata/history/", { method: "DELETE" });
   return [];
 };
 
@@ -84,9 +79,10 @@ export const getWatchProgress = async (videoId) => {
   }
 };
 
-export const updateWatchProgress = async (videoId, currentTime, duration) => {
+export const updateWatchProgress = async (videoId, currentTime, duration, keepalive = false) => {
   const data = await apiRequest(`/userdata/progress/${videoId}/`, {
     method: "POST",
+    keepalive,
     body: JSON.stringify({
       current_time: currentTime,   
       duration: duration,

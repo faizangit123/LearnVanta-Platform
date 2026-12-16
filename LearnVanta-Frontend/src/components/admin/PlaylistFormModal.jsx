@@ -49,8 +49,8 @@ const PlaylistFormModal = ({ isOpen, onClose, onSubmit, playlist, isLoading }) =
   };
 
   useEffect(() => {
-    setChapters(getChaptersForForm());
-    loadVideos();
+    getChaptersForForm().then(setChapters).catch(() => setChapters([]));
+    loadVideos().catch(() => setAvailableVideos([]));
   }, []);
 
   useEffect(() => {

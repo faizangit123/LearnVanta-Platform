@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from .models import Class, Subject, Chapter, Video, Playlist, PlaylistVideo
 from userdata.models import WatchHistory
@@ -10,6 +11,15 @@ from userdata.models import WatchHistory
 
 class ClassSerializer(serializers.ModelSerializer):
     studentCount = serializers.SerializerMethodField()
+    grade = serializers.SerializerMethodField()
+    subjectCount = serializers.SerializerMethodField()
+
+    def get_grade(self, obj):
+        grade = obj.name.removeprefix("Class ")
+        return int(grade) if grade.isdigit() else grade
+
+    def get_subjectCount(self, obj):
+        return obj.subjects.filter(is_active=True).count()
 
     class Meta:
         model = Class
@@ -29,6 +39,7 @@ class ClassSerializer(serializers.ModelSerializer):
 # ===========================        
 
 class SubjectSerializer(serializers.ModelSerializer):
+    classId = serializers.CharField(source="class_ref_id", read_only=True)
     class_name = serializers.CharField(source='class_ref.name', read_only=True)
     chapterCount = serializers.SerializerMethodField()
     videoCount = serializers.SerializerMethodField()
@@ -42,7 +53,7 @@ class SubjectSerializer(serializers.ModelSerializer):
             "description",
             "icon",
             "isPrimary",      
-            "class_name",
+            "class_name", "classId", "class_ref", "color", "order",
             "chapterCount",
             "videoCount",
         ]
@@ -54,6 +65,7 @@ class SubjectSerializer(serializers.ModelSerializer):
         return Video.objects.filter(chapter__subject=obj).count()
 
 class ChapterSerializer(serializers.ModelSerializer):
+    subjectId = serializers.CharField(source="subject_id", read_only=True)
     subject_name = serializers.CharField(source='subject.name', read_only=True)
     videoCount = serializers.SerializerMethodField()
 
@@ -63,7 +75,7 @@ class ChapterSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "subject",
-            "subject_name",
+            "subject_name", "subjectId", "description", "duration", "order",
             "videoCount",
         ]
 
@@ -99,7 +111,7 @@ class VideoSerializer(serializers.ModelSerializer):
             'video_url',
             'thumbnail',
             'duration',
-            'chapterId',
+            'chapterId', 'chapter', 'video_type', 'published_at',
             'chapterName',
             'subjectId',
             'subjectName',
@@ -156,29 +168,33 @@ class VideoCreateSerializer(serializers.ModelSerializer):
 # ===========================
 
 class PlaylistSerializer(serializers.ModelSerializer):
-    #  React expects videoIds (array of strings)
-    videoIds = serializers.SerializerMethodField()
-
-    #  camelCase mapping
-    isPublic = serializers.BooleanField(source='is_public')
-    createdAt = serializers.DateTimeField(source='created_at', read_only=True)
-    updatedAt = serializers.DateTimeField(source='updated_at', read_only=True)
+    videoIds = serializers.ListField(child=serializers.CharField(), write_only=True, required=False)
+    isPublic = serializers.BooleanField(source="is_public", required=False)
+    createdAt = serializers.DateTimeField(source="created_at", read_only=True)
+    chapterId = serializers.PrimaryKeyRelatedField(source="chapter", queryset=Chapter.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = Playlist
-        fields = [
-            'id',
-            'title',
-            'description',
-            'thumbnail',
-            'videoIds',
-            'isPublic',
-            'createdAt',
-            'updatedAt'
-        ]
+        fields = ["id", "title", "description", "thumbnail", "videoIds", "chapterId", "isPublic", "createdAt"]
+        read_only_fields = ["id"]
 
-    def get_videoIds(self, obj):
-        # React crashes if this returns UUID objects
-        return [str(v) for v in obj.playlist_videos.values_list('video_id', flat=True)]
+    def validate_videoIds(self, ids):
+        if Video.objects.filter(pk__in=ids).count() != len(ids):
+            raise serializers.ValidationError("Choose each existing video once.")
+        return ids
 
+    def to_representation(self, instance):
+        result = super().to_representation(instance)
+        result["videoIds"] = list(instance.playlist_videos.order_by("order").values_list("video_id", flat=True))
+        return result
 
+    @transaction.atomic
+    def save(self, **kwargs):
+        ids = self.validated_data.pop("videoIds", None)
+        instance = super().save(**kwargs)
+        if ids is not None:
+            instance.playlist_videos.all().delete()
+            PlaylistVideo.objects.bulk_create([
+                PlaylistVideo(playlist=instance, video_id=key, order=index) for index, key in enumerate(ids)
+            ])
+        return instance

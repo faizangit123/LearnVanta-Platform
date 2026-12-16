@@ -28,17 +28,6 @@ html {
   scroll-behavior: auto;
 }
 
-/* Focus visible styles for accessibility */
-*:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
-}
-
-/* Remove default focus outline */
-*:focus {
-  outline: none;
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -63,4 +52,30 @@ html {
 ::selection {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
+}
+
+.catalog-status {
+  margin-top:4rem; padding:.55rem 1rem; font-size:.86rem; text-align:center;
+  background:#fff1c9; color:#432806; line-height:1.6;
+}
+.catalog-status ~ div > main {padding-top:0!important}
+.catalog-status button { color:#21429d; font-weight:700; margin-left:.55rem; text-decoration:underline; }
+@media(max-width:640px) {
+  .catalog-status {font-size:.8rem;}
+  .video-main, .video-layout, .video-sidebar { min-width: 0; max-width: 100%; }
+  .video-layout { grid-template-columns: minmax(0,1fr); }
+  .video-actions, .admin-tabs { flex-wrap: wrap; }
+  .breadcrumb { overflow-x: auto; }
+}
+
+.video-source-badge.badge-youtube { background:#b20c20; color:white; }
+.video-stats-right .action-btn { min-height: 42px; min-width: 42px; justify-content:center; }
+@media(max-width:767px) {
+  .hero .hero-content.container { padding-inline: 1.25rem; }
+  .hero .hero-title { font-size:clamp(2.15rem, 10vw, 3.2rem); line-height:1.1; letter-spacing:-.045em; text-wrap:balance; }
+  .hero .hero-description { font-size:1rem; line-height:1.55; }
+  .hero .hero-actions { gap:.75rem; }
+  .hero .hero-stats { justify-content:space-around; }
+  .video-stats-right .action-btn span { display:inline; }
+  .video-stats-right { flex-wrap:wrap; }
 }

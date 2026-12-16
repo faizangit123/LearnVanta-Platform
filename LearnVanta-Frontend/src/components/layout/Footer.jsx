@@ -40,8 +40,8 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   const styles = {
     footer: {
-      backgroundColor: 'var(--card)',
-      borderTop: '1px solid var(--border)'
+      backgroundColor: 'hsl(var(--card))',
+      borderTop: '1px solid hsl(var(--border))'
     },
     main: {
       padding: '4rem 0 2rem'
@@ -64,14 +64,14 @@ const Footer = () => {
       alignItems: 'center',
       gap: '0.5rem',
       textDecoration: 'none',
-      color: 'var(--foreground)',
+      color: 'hsl(var(--foreground))',
       marginBottom: '1rem'
     },
     logoIcon: {
       width: '2.5rem',
       height: '2.5rem',
       borderRadius: '0.5rem',
-      background: 'linear-gradient(135deg, var(--primary), var(--accent))',
+      background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -80,7 +80,7 @@ const Footer = () => {
     brandText: {
       fontSize: '0.875rem',
       lineHeight: 1.6,
-      color: 'var(--foreground-secondary)',
+      color: 'hsl(var(--foreground-secondary))',
       marginBottom: '1.5rem'
     },
     socialLinks: {
@@ -91,11 +91,11 @@ const Footer = () => {
       width: '2.5rem',
       height: '2.5rem',
       borderRadius: '0.5rem',
-      backgroundColor: 'var(--secondary)',
+      backgroundColor: 'hsl(var(--secondary))',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: 'var(--foreground-secondary)',
+      color: 'hsl(var(--foreground-secondary))',
       textDecoration: 'none',
       transition: 'all 0.2s'
     },
@@ -105,7 +105,7 @@ const Footer = () => {
     },
     sectionTitle: {
       fontWeight: 600,
-      color: 'var(--foreground)',
+      color: 'hsl(var(--foreground))',
       marginBottom: '1rem'
     },
     links: {
@@ -115,7 +115,7 @@ const Footer = () => {
     },
     link: {
       fontSize: '0.875rem',
-      color: 'var(--foreground-secondary)',
+      color: 'hsl(var(--foreground-secondary))',
       textDecoration: 'none',
       transition: 'color 0.2s'
     },
@@ -129,38 +129,38 @@ const Footer = () => {
       width: '2rem',
       height: '2rem',
       borderRadius: '0.5rem',
-      backgroundColor: 'hsla(var(--primary-hsl), 0.1)',
+      backgroundColor: 'hsl(var(--primary-hsl) / 0.1)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: 'var(--primary)',
+      color: 'hsl(var(--primary))',
       flexShrink: 0
     },
     contactLabel: {
       fontSize: '0.75rem',
-      color: 'var(--foreground-secondary)'
+      color: 'hsl(var(--foreground-secondary))'
     },
     contactValue: {
       fontSize: '0.875rem',
-      color: 'var(--foreground)',
+      color: 'hsl(var(--foreground))',
       textDecoration: 'none'
     },
     newsletter: {
       marginTop: '3rem',
       padding: '2rem',
       borderRadius: '1rem',
-      backgroundColor: 'var(--background)',
+      backgroundColor: 'hsl(var(--background))',
       textAlign: 'center'
     },
     newsletterTitle: {
       fontSize: '1.125rem',
       fontWeight: 600,
-      color: 'var(--foreground)',
+      color: 'hsl(var(--foreground))',
       marginBottom: '0.5rem'
     },
     newsletterText: {
       fontSize: '0.875rem',
-      color: 'var(--foreground-secondary)',
+      color: 'hsl(var(--foreground-secondary))',
       marginBottom: '1rem'
     },
     newsletterForm: {
@@ -173,13 +173,13 @@ const Footer = () => {
       flex: 1,
       padding: '0.75rem 1rem',
       borderRadius: '9999px',
-      border: '1px solid var(--border)',
-      backgroundColor: 'var(--card)',
-      color: 'var(--foreground)',
+      border: '1px solid hsl(var(--border))',
+      backgroundColor: 'hsl(var(--card))',
+      color: 'hsl(var(--foreground))',
       fontSize: '0.875rem'
     },
     bottom: {
-      borderTop: '1px solid var(--border)',
+      borderTop: '1px solid hsl(var(--border))',
       padding: '1.5rem 0'
     },
     bottomContent: {
@@ -191,17 +191,17 @@ const Footer = () => {
     },
     copyright: {
       fontSize: '0.875rem',
-      color: 'var(--foreground-secondary)'
+      color: 'hsl(var(--foreground-secondary))'
     },
     madeWith: {
       display: 'flex',
       alignItems: 'center',
       gap: '0.25rem',
       fontSize: '0.875rem',
-      color: 'var(--foreground-secondary)'
+      color: 'hsl(var(--foreground-secondary))'
     },
     heart: {
-      color: 'var(--destructive)'
+      color: 'hsl(var(--destructive))'
     }
   };
   return <footer style={styles.footer}>
@@ -214,7 +214,7 @@ const Footer = () => {
                 <span style={{
                 fontSize: '1.25rem',
                 fontWeight: 700
-              }}>EduStream</span>
+              }}>LearnVanta</span>
               </Link>
               <p style={styles.brandText}>
                 Empowering students with quality education through engaging video lessons, 
@@ -249,16 +249,10 @@ const Footer = () => {
                 <span style={styles.contactIcon}><MailIcon /></span>
                 <div>
                   <p style={styles.contactLabel}>Email us at</p>
-                  <a href="mailto:support@edustream.com" style={styles.contactValue} className="contact-link">support@edustream.com</a>
+                  <a href="mailto:faizanrock705@gmail.com" style={styles.contactValue} className="contact-link">faizanrock705@gmail.com</a>
                 </div>
               </div>
-              <div style={styles.contactItem}>
-                <span style={styles.contactIcon}><PhoneIcon /></span>
-                <div>
-                  <p style={styles.contactLabel}>Call us at</p>
-                  <a href="tel:+919876543210" style={styles.contactValue} className="contact-link">+91 98765 43210</a>
-                </div>
-              </div>
+
               <div style={styles.contactItem}>
                 <span style={styles.contactIcon}><MapPinIcon /></span>
                 <div>
@@ -269,31 +263,24 @@ const Footer = () => {
             </div>
           </div>
 
-          <div style={styles.newsletter}>
-            <h3 style={styles.newsletterTitle}>Subscribe to our Newsletter</h3>
-            <p style={styles.newsletterText}>Get updates on new videos, notes, and study tips delivered to your inbox.</p>
-            <form style={styles.newsletterForm} onSubmit={e => e.preventDefault()}>
-              <input type="email" placeholder="Enter your email" style={styles.input} className="newsletter-input" />
-              <button type="submit" className="btn btn-primary btn-md btn-rounded">Subscribe</button>
-            </form>
-          </div>
+
         </div>
       </div>
 
       <div style={styles.bottom}>
         <div style={styles.container}>
           <div style={styles.bottomContent}>
-            <p style={styles.copyright}>© {currentYear} LearVanta. All rights reserved.</p>
+            <p style={styles.copyright}>© {currentYear} LearnVanta. All rights reserved.</p>
             
           </div>
         </div>
       </div>
 
       <style>{`
-        .social-link:hover { background-color: var(--primary); color: var(--primary-foreground); }
-        .footer-link:hover { color: var(--foreground); }
-        .contact-link:hover { color: var(--primary); }
-        .newsletter-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px hsla(var(--primary-hsl), 0.15); }
+        .social-link:hover { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+        .footer-link:hover { color: hsl(var(--foreground)); }
+        .contact-link:hover { color: hsl(var(--primary)); }
+        .newsletter-input:focus { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary-hsl) / 0.15); }
         @media (min-width: 1024px) {
           .footer-brand { grid-column: span 2; }
         }

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MainLayout } from "../components/layout";
-import { useAuth } from "../context/AuthContext";
-import { getAllNotes, clearVideoNotes, saveAllNotes } from "../hooks/useVideoNotes";
+import { apiRequest } from "../config/api";
+import { getAllNotes, clearVideoNotes } from "../hooks/useVideoNotes";
 
 // Icons
 const NoteIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>;
@@ -36,9 +36,9 @@ const formatDate = (dateString) => {
 const renderMarkdown = (text) => {
   if (!text) return '';
   let rendered = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  rendered = rendered.replace(/`(.*?)`/g, '<code style="background-color: var(--muted); padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-size: 0.875rem;">$1</code>');
-  rendered = rendered.replace(/- \[ \] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; border: 1px solid var(--border); border-radius: 0.25rem;"></span>$1</div>');
-  rendered = rendered.replace(/- \[x\] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; background-color: var(--primary); border-radius: 0.25rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem;">✓</span>$1</div>');
+  rendered = rendered.replace(/`(.*?)`/g, '<code style="background-color: hsl(var(--muted)); padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-size: 0.875rem;">$1</code>');
+  rendered = rendered.replace(/- \[ \] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; border: 1px solid hsl(var(--border)); border-radius: 0.25rem;"></span>$1</div>');
+  rendered = rendered.replace(/- \[x\] (.*?)(?:\n|$)/g, '<div style="display: flex; align-items: center; gap: 0.5rem;"><span style="width: 1rem; height: 1rem; background-color: hsl(var(--primary)); border-radius: 0.25rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem;">✓</span>$1</div>');
   rendered = rendered.replace(/\n/g, '<br/>');
   return rendered;
 };
@@ -85,7 +85,7 @@ const NoteCard = ({ note, video, onEdit, onDelete, onPin, onArchive, onSeek }) =
       borderRadius: '0.75rem',
       border: `1px solid ${note.isPinned ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
       padding: '1rem',
-      boxShadow: note.isPinned ? '0 0 0 2px hsla(var(--primary), 0.1)' : 'none',
+      boxShadow: note.isPinned ? '0 0 0 2px hsl(var(--primary) / 0.1)' : 'none',
       opacity: note.isArchived ? 0.6 : 1,
     },
     pinnedBadge: {
@@ -108,7 +108,7 @@ const NoteCard = ({ note, video, onEdit, onDelete, onPin, onArchive, onSeek }) =
       gap: '0.25rem',
       padding: '0.25rem 0.5rem',
       borderRadius: '0.25rem',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       color: 'hsl(var(--primary))',
       fontSize: '0.75rem',
       fontWeight: 500,
@@ -241,10 +241,10 @@ const NoteCard = ({ note, video, onEdit, onDelete, onPin, onArchive, onSeek }) =
           <button style={styles.actionBtn} onClick={() => onPin(note.id)} title={note.isPinned ? 'Unpin' : 'Pin'} className="note-action-btn"><PinIcon filled={note.isPinned} /></button>
           <button style={styles.actionBtn} onClick={() => setIsEditing(true)} title="Edit" className="note-action-btn"><EditIcon /></button>
           <button style={styles.actionBtn} onClick={() => onArchive(note.id)} title={note.isArchived ? 'Unarchive' : 'Archive'} className="note-action-btn"><ArchiveIcon /></button>
-          <button style={{ ...styles.actionBtn, color: 'var(--destructive)' }} onClick={() => onDelete(note.id)} title="Delete" className="note-action-btn"><TrashIcon /></button>
+          <button style={{ ...styles.actionBtn, color: 'hsl(var(--destructive))' }} onClick={() => onDelete(note.id)} title="Delete" className="note-action-btn"><TrashIcon /></button>
         </div>
       </div>
-      <style>{`.note-action-btn:hover { background-color: var(--secondary); }`}</style>
+      <style>{`.note-action-btn:hover { background-color: hsl(var(--secondary)); }`}</style>
     </div>
   );
 };
@@ -294,7 +294,7 @@ const VideoGroup = ({ video, chapter, notes, onDeleteAll, isExpanded, onToggle }
       marginLeft: '0.5rem',
       padding: '0.125rem 0.5rem',
       borderRadius: '9999px',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       color: 'hsl(var(--primary))',
       fontSize: '0.75rem',
     },
@@ -357,10 +357,10 @@ const VideoGroup = ({ video, chapter, notes, onDeleteAll, isExpanded, onToggle }
       {isExpanded && (
         <div style={styles.content}>
           <div style={styles.actions}>
-            <Link to={`/video/${video.id}`} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'var(--secondary)', color: 'var(--foreground)', textDecoration: 'none', fontSize: '0.875rem' }}>
+            <Link to={`/video/${video.id}`} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'hsl(var(--secondary))', color: 'hsl(var(--foreground))', textDecoration: 'none', fontSize: '0.875rem' }}>
               <PlayIcon /> Watch Video
             </Link>
-            <button onClick={() => onDeleteAll(video.id, video.title)} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'transparent', color: 'var(--destructive)', border: 'none', cursor: 'pointer', fontSize: '0.875rem' }}>
+            <button onClick={() => onDeleteAll(video.id, video.title)} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', padding: '0.375rem 0.75rem', borderRadius: '0.375rem', backgroundColor: 'transparent', color: 'hsl(var(--destructive))', border: 'none', cursor: 'pointer', fontSize: '0.875rem' }}>
               <TrashIcon /> Delete All
             </button>
           </div>
@@ -385,8 +385,8 @@ const VideoGroup = ({ video, chapter, notes, onDeleteAll, isExpanded, onToggle }
 
 const NotesPage = () => {
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
-  const [allNotes, setAllNotes] = useState({});
+  const [processedNotes, setNotes] = useState([]);
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterView, setFilterView] = useState('all');
@@ -404,31 +404,15 @@ const NotesPage = () => {
     return () => document.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  useEffect(() => {
-    // For admin, get all users' notes; for regular users, get only their own
-    // In current localStorage setup, getAllNotes returns all notes (single user context)
-    // When Django backend is connected, this would fetch all users' notes for admin
-    const notes = getAllNotes();
-    setAllNotes(notes);
-    setIsLoading(false);
-  }, [isAdmin]);
-
-  const processedNotes = useMemo(() => {
-  const result = [];
-  Object.entries(allNotes).forEach(([videoId, notes]) => {
-    notes.forEach(note =>
-      result.push({
-        ...note,
-        videoId,
-        video: note.video,      
-        chapter: note.chapter,  
-        subject: note.subject,  
-      })
-    );
-  });
-  return result;
-}, [allNotes]);
-
+  const load = useCallback(async () => {
+    try {
+      const rows = await getAllNotes();
+      setNotes(rows.map(note => ({ ...note, videoId: note.video, video: note.lesson })));
+      setError("");
+    } catch (e) { setError(e.message); }
+    finally { setIsLoading(false); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
 
   const filteredNotes = useMemo(() => {
     let result = processedNotes;
@@ -456,50 +440,22 @@ const NotesPage = () => {
     return groups;
   }, [filteredNotes]);
 
-  const handlePin = (noteId) => {
-    const updated = { ...allNotes };
-    Object.keys(updated).forEach(videoId => {
-      updated[videoId] = updated[videoId].map(n => n.id === noteId ? { ...n, isPinned: !n.isPinned } : n);
-    });
-    setAllNotes(updated);
-    saveAllNotes(updated);
+  const mutate = async (id, fields) => {
+    try {
+      await apiRequest('/userdata/notes/' + id + '/', fields
+        ? {method: 'PATCH', body: JSON.stringify(fields)}
+        : {method: 'DELETE'});
+      await load();
+    } catch (e) { setError(e.message); }
   };
-
-  const handleArchive = (noteId) => {
-    const updated = { ...allNotes };
-    Object.keys(updated).forEach(videoId => {
-      updated[videoId] = updated[videoId].map(n => n.id === noteId ? { ...n, isArchived: !n.isArchived } : n);
-    });
-    setAllNotes(updated);
-    saveAllNotes(updated);
-  };
-
-  const handleDelete = (noteId) => {
-    if (!window.confirm('Delete this note?')) return;
-    const updated = { ...allNotes };
-    Object.keys(updated).forEach(videoId => {
-      updated[videoId] = updated[videoId].filter(n => n.id !== noteId);
-      if (updated[videoId].length === 0) delete updated[videoId];
-    });
-    setAllNotes(updated);
-    saveAllNotes(updated);
-  };
-
-  const handleEdit = (noteId, newContent) => {
-    const updated = { ...allNotes };
-    Object.keys(updated).forEach(videoId => {
-      updated[videoId] = updated[videoId].map(n => n.id === noteId ? { ...n, content: newContent } : n);
-    });
-    setAllNotes(updated);
-    saveAllNotes(updated);
-  };
-
-  const handleDeleteVideoNotes = (videoId, videoTitle) => {
-    if (!window.confirm(`Delete all notes for "${videoTitle}"?`)) return;
-    clearVideoNotes(videoId);
-    const updated = { ...allNotes };
-    delete updated[videoId];
-    setAllNotes(updated);
+  const handlePin = id => mutate(id, {isPinned: !processedNotes.find(n => n.id === id).isPinned});
+  const handleArchive = id => mutate(id, {isArchived: !processedNotes.find(n => n.id === id).isArchived});
+  const handleEdit = (id, content) => mutate(id, {content});
+  const handleDelete = id => window.confirm("Delete this note?") && mutate(id);
+  const handleDeleteVideoNotes = async (videoId, title) => {
+    if (!window.confirm("Delete all notes for " + title + "?")) return;
+    try { await clearVideoNotes(videoId); await load(); }
+    catch (e) { setError(e.message); }
   };
 
   const handleSeek = (videoId, timestamp) => {
@@ -650,6 +606,7 @@ const NotesPage = () => {
   return (
     <MainLayout>
       <div style={styles.page}>
+        {error && <p role="alert">{error} <button onClick={load}>Retry</button></p>}
         <section style={styles.hero}>
           <div style={styles.container}>
             <div style={styles.heroContent}>
@@ -657,8 +614,7 @@ const NotesPage = () => {
                 <div style={styles.heroIcon}><NoteIcon /></div>
                 <div>
                   <h1 style={styles.heroTitle}>
-                    {isAdmin ? 'All Notes' : 'My Notes'}
-                    {isAdmin && <span style={styles.adminBadge}>Admin View</span>}
+                    My Notes
                   </h1>
                   <p style={styles.heroSubtitle}>{totalNotes} note{totalNotes !== 1 ? 's' : ''} across all videos</p>
                 </div>
@@ -715,7 +671,7 @@ const NotesPage = () => {
               {isLoading ? (
                 <div style={styles.notesGrid}>
                   {[...Array(6)].map((_, i) => (
-                    <div key={i} style={{ height: '200px', backgroundColor: 'var(--muted)', borderRadius: '0.75rem', animation: 'pulse 2s infinite' }} />
+                    <div key={i} style={{ height: '200px', backgroundColor: 'hsl(var(--muted))', borderRadius: '0.75rem', animation: 'pulse 2s infinite' }} />
                   ))}
                 </div>
               ) : filteredNotes.length === 0 ? (
@@ -772,7 +728,7 @@ const NotesPage = () => {
             .notes-search-input:focus {
               outline: none;
               border-color: hsl(var(--primary));
-              box-shadow: 0 0 0 3px hsla(var(--primary), 0.15);
+              box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
             }
           `}</style>
         </div>

@@ -28,14 +28,8 @@ useEffect(() => {
 
   const loadChapters = async () => {
     try {
-      // EDIT MODE: load chapters for the video's subject
-      if (video?.subjectId) {
-        const data = await getChaptersForForm(video.subjectId);
-        if (mounted) setChapters(data);
-      } else {
-        // CREATE MODE: no subject selected yet
-        if (mounted) setChapters([]);
-      }
+      const data = await getChaptersForForm();
+      if (mounted) setChapters(data);
     } catch (err) {
       console.error("Failed to load chapters", err);
       if (mounted) setChapters([]);

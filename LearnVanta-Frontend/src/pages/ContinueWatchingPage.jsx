@@ -61,7 +61,7 @@ const ContinueWatchingPage = () => {
 
   const getStatusInfo = (progress) => {
     if (progress >= 95) return { label: "Completed", badge: "✓ Completed", color: "#22c55e", bgColor: "rgba(34, 197, 94, 0.1)" };
-    if (progress > 0) return { label: `${progress}% complete`, badge: "In Progress", color: "hsl(var(--primary))", bgColor: "hsla(var(--primary), 0.1)" };
+    if (progress > 0) return { label: `${progress}% complete`, badge: "In Progress", color: "hsl(var(--primary))", bgColor: "hsl(var(--primary) / 0.1)" };
     return { label: "Not started", badge: "New", color: "#3b82f6", bgColor: "rgba(59, 130, 246, 0.1)" };
   };
 

@@ -72,8 +72,8 @@ const ResourceUploadModal = ({ isOpen, onClose, onSuccess, editResource = null }
   setChapters([]);
   setSubjects([]);
 } else {
-  const ch = await apiRequest("/content/chapters/all/");
-  const sub = await apiRequest("/content/subjects/all/");
+  const ch = await apiRequest("/content/chapters/");
+  const sub = await apiRequest("/content/subjects/");
   setChapters(ch || []);
   setSubjects(sub || []);
 }

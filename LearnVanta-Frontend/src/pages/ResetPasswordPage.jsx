@@ -94,8 +94,8 @@ const ResetPasswordPage = () => {
     setError("");
 
     // Validation
-    if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters");
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters");
       return;
     }
 
@@ -147,7 +147,7 @@ const ResetPasswordPage = () => {
               <div className="auth-logo-icon">
                 <GraduationCapIcon />
               </div>
-              <span>EduStream</span>
+              <span>LearnVanta</span>
             </Link>
           </div>
 
@@ -157,7 +157,7 @@ const ResetPasswordPage = () => {
                 width: "5rem",
                 height: "5rem",
                 borderRadius: "50%",
-                backgroundColor: "hsla(var(--error), 0.1)",
+                backgroundColor: "hsl(var(--error) / 0.1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -196,7 +196,7 @@ const ResetPasswordPage = () => {
               <div className="auth-logo-icon">
                 <GraduationCapIcon />
               </div>
-              <span>EduStream</span>
+              <span>LearnVanta</span>
             </Link>
           </div>
 
@@ -206,7 +206,7 @@ const ResetPasswordPage = () => {
                 width: "5rem",
                 height: "5rem",
                 borderRadius: "50%",
-                backgroundColor: "hsla(var(--success), 0.1)",
+                backgroundColor: "hsl(var(--success) / 0.1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -245,14 +245,14 @@ const ResetPasswordPage = () => {
             <div className="auth-logo-icon">
               <GraduationCapIcon />
             </div>
-            <span>LearVanta</span>
+            <span>LearnVanta</span>
           </Link>
           <div
             style={{
               width: "4rem",
               height: "4rem",
               borderRadius: "50%",
-              backgroundColor: "hsla(var(--primary), 0.1)",
+              backgroundColor: "hsl(var(--primary) / 0.1)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -263,7 +263,7 @@ const ResetPasswordPage = () => {
             <LockIcon />
           </div>
           <h1>Create new password</h1>
-          <p>Your new password must be at least 6 characters</p>
+          <p>Your new password must be at least 8 characters</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">

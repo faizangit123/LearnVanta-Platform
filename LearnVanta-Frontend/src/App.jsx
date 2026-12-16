@@ -8,30 +8,44 @@ import ScrollToTop from "./components/ScrollToTop.jsx";
 import MiniPlayer from "./components/MiniPlayer.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Home from "./pages/Home.jsx";
-import ClassesPage from "./pages/ClassesPage.jsx";
-import VideosPage from "./pages/VideosPage.jsx";
-import WatchHistoryPage from "./pages/WatchHistoryPage.jsx";
-import FavoritesPage from "./pages/FavoritesPage.jsx";
-import ContinueWatchingPage from "./pages/ContinueWatchingPage.jsx";
-import ClassPage from "./pages/ClassPage.jsx";
-import SubjectPage from "./pages/SubjectPage.jsx";
-import CollegePage from "./pages/CollegePage.jsx";
-import ChapterPage from "./pages/ChapterPage.jsx";
-import VideoPage from "./pages/VideoPage.jsx";
-import SearchPage from "./pages/SearchPage.jsx";
-import NotesPage from "./pages/NotesPage.jsx";
-import UserPlaylistsPage from "./pages/UserPlaylistsPage.jsx";
-import AuthPage from "./pages/AuthPage.jsx";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
-import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
-import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
-import AdminDashboard from "./pages/AdminDashboard.jsx";
-import ProfilePage from "./pages/ProfilePage.jsx";
-import AboutPage from "./pages/AboutPage.jsx";
-import ContactPage from "./pages/ContactPage.jsx";
-import PrivacyPage from "./pages/PrivacyPage.jsx";
-import TermsPage from "./pages/TermsPage.jsx";
-import NotFound from "./pages/NotFound.jsx";
+const ClassesPage = React.lazy(() => import("./pages/ClassesPage.jsx"));
+const VideosPage = React.lazy(() => import("./pages/VideosPage.jsx"));
+const WatchHistoryPage = React.lazy(() => import("./pages/WatchHistoryPage.jsx"));
+const FavoritesPage = React.lazy(() => import("./pages/FavoritesPage.jsx"));
+const ContinueWatchingPage = React.lazy(() => import("./pages/ContinueWatchingPage.jsx"));
+const ClassPage = React.lazy(() => import("./pages/ClassPage.jsx"));
+const SubjectPage = React.lazy(() => import("./pages/SubjectPage.jsx"));
+const CollegePage = React.lazy(() => import("./pages/CollegePage.jsx"));
+const ChapterPage = React.lazy(() => import("./pages/ChapterPage.jsx"));
+const VideoPage = React.lazy(() => import("./pages/VideoPage.jsx"));
+const SearchPage = React.lazy(() => import("./pages/SearchPage.jsx"));
+const NotesPage = React.lazy(() => import("./pages/NotesPage.jsx"));
+const UserPlaylistsPage = React.lazy(() => import("./pages/UserPlaylistsPage.jsx"));
+const AuthPage = React.lazy(() => import("./pages/AuthPage.jsx"));
+const ForgotPasswordPage = React.lazy(() => import("./pages/ForgotPasswordPage.jsx"));
+const ResetPasswordPage = React.lazy(() => import("./pages/ResetPasswordPage.jsx"));
+const VerifyEmailPage = React.lazy(() => import("./pages/VerifyEmailPage.jsx"));
+const AdminDashboard = React.lazy(() => import("./pages/AdminDashboard.jsx"));
+const ProfilePage = React.lazy(() => import("./pages/ProfilePage.jsx"));
+const AboutPage = React.lazy(() => import("./pages/AboutPage.jsx"));
+const ContactPage = React.lazy(() => import("./pages/ContactPage.jsx"));
+const PrivacyPage = React.lazy(() => import("./pages/PrivacyPage.jsx"));
+const TermsPage = React.lazy(() => import("./pages/TermsPage.jsx"));
+const NotFound = React.lazy(() => import("./pages/NotFound.jsx"));
+
+function ConnectionStatus() {
+  const [starter, setStarter] = React.useState(false);
+  React.useEffect(() => {
+    const show = () => setStarter(true);
+    window.addEventListener('learnvanta:starter', show);
+    return () => window.removeEventListener('learnvanta:starter', show);
+  }, []);
+  if (!starter) return null;
+  return <aside role="status" className="catalog-status">
+    Starter lessons only. Reconnect to save your progress.
+    <button onClick={() => window.location.reload()}>Retry</button>
+  </aside>;
+}
 
 const App = () => (
   <AuthProvider>
@@ -40,6 +54,8 @@ const App = () => (
         <AuthPromptProvider>
           <MiniPlayerProvider>
             <ScrollToTop />
+            <ConnectionStatus />
+            <React.Suspense fallback={<p className="loading-screen" role="status">Loading page…</p>}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/classes" element={<ClassesPage />} />
@@ -112,6 +128,7 @@ const App = () => (
               <Route path="/terms" element={<TermsPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </React.Suspense>
             <MiniPlayer />
           </MiniPlayerProvider>
         </AuthPromptProvider>

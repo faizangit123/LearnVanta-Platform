@@ -121,7 +121,7 @@ const SmartSuggestion = ({ historyItem, allVideos }) => {
       gap: '0.5rem',
       padding: '0.25rem 0.5rem',
       borderRadius: '0.5rem',
-      backgroundColor: 'hsla(var(--secondary), 0.5)',
+      backgroundColor: 'hsl(var(--secondary) / 0.5)',
       fontSize: '0.75rem',
       textDecoration: 'none',
       color: 'hsl(var(--foreground))',
@@ -181,7 +181,7 @@ const HistoryCard = ({
       backgroundColor: 'hsl(var(--card))',
       borderRadius: '0.75rem',
       border: `1px solid ${isSelected ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
-      boxShadow: isSelected ? '0 0 0 3px hsla(var(--primary), 0.2)' : 'none',
+      boxShadow: isSelected ? '0 0 0 3px hsl(var(--primary) / 0.2)' : 'none',
       overflow: 'hidden',
       transition: 'all 0.2s',
     },
@@ -214,7 +214,7 @@ const HistoryCard = ({
       width: '3rem',
       height: '3rem',
       borderRadius: '50%',
-      backgroundColor: 'hsla(var(--primary), 0.9)',
+      backgroundColor: 'hsl(var(--primary) / 0.9)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -295,7 +295,7 @@ const HistoryCard = ({
     chapter: {
       padding: '0.125rem 0.5rem',
       borderRadius: '9999px',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       color: 'hsl(var(--primary))',
       fontSize: '0.75rem',
     },
@@ -387,7 +387,7 @@ const HistoryCard = ({
         .history-card:hover .history-overlay { opacity: 1; }
         .history-card:hover .history-remove-btn { opacity: 1; }
         .history-card:hover .history-thumb-link img { transform: scale(1.05); }
-        .history-remove-btn:hover { background-color: hsla(var(--destructive), 0.1); color: hsl(var(--destructive)); }
+        .history-remove-btn:hover { background-color: hsl(var(--destructive) / 0.1); color: hsl(var(--destructive)); }
         .history-title-link:hover { color: hsl(var(--primary)); }
         .suggestion-link:hover { background-color: hsl(var(--secondary)); }
       `}</style>
@@ -420,7 +420,7 @@ const TimelineGroup = ({ groupKey, items, selectedIds, onSelect, onRemove, isSel
       width: '2.5rem',
       height: '2.5rem',
       borderRadius: '50%',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -501,7 +501,7 @@ const WatchHistoryPage = () => {
   const groupedHistory = useMemo(() => groupHistoryByTime(history), [history]);
   const activeGroups = useMemo(() => {
     return Object.entries(groupedHistory)
-      .filter(([_, items]) => items.length > 0)
+      .filter(([, items]) => items.length > 0)
       .map(([key, items]) => ({ key, items }));
   }, [groupedHistory]);
 
@@ -533,7 +533,7 @@ const WatchHistoryPage = () => {
     hero: {
       position: 'relative',
       padding: '3rem 0',
-      background: 'linear-gradient(135deg, hsla(var(--primary), 0.1), hsl(var(--background)), hsla(var(--accent), 0.1))',
+      background: 'linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--background)), hsl(var(--accent) / 0.1))',
       overflow: 'hidden',
     },
     heroDecor: {
@@ -542,7 +542,7 @@ const WatchHistoryPage = () => {
       right: '2.5rem',
       width: '16rem',
       height: '16rem',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       borderRadius: '50%',
       filter: 'blur(60px)',
     },
@@ -567,7 +567,7 @@ const WatchHistoryPage = () => {
       width: '3.5rem',
       height: '3.5rem',
       borderRadius: '1rem',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -604,7 +604,7 @@ const WatchHistoryPage = () => {
       gap: '0.5rem',
       padding: '0.5rem 1rem',
       borderRadius: '0.5rem',
-      backgroundColor: 'hsla(var(--destructive), 0.1)',
+      backgroundColor: 'hsl(var(--destructive) / 0.1)',
       color: 'hsl(var(--destructive))',
       border: 'none',
       cursor: 'pointer',

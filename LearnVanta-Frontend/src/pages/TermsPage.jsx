@@ -20,7 +20,7 @@ const TermsPage = () => {
               <div className="legal-section">
                 <h2>1. Acceptance of Terms</h2>
                 <p>
-                  By accessing and using EduStream's website and services, you accept and agree 
+                  By accessing and using LearnVanta's website and services, you accept and agree
                   to be bound by these Terms of Service. If you do not agree to these terms, 
                   please do not use our services.
                 </p>
@@ -29,7 +29,7 @@ const TermsPage = () => {
               <div className="legal-section">
                 <h2>2. Description of Services</h2>
                 <p>
-                  EduStream provides online educational video content, study materials, and 
+                  LearnVanta provides online educational video content, study materials, and
                   learning resources primarily focused on Mathematics and related subjects for 
                   students from Class 8 to College level.
                 </p>
@@ -58,8 +58,8 @@ const TermsPage = () => {
               <div className="legal-section">
                 <h2>4. Intellectual Property</h2>
                 <p>
-                  All content on EduStream, including videos, text, graphics, logos, and 
-                  software, is the property of EduStream or its content providers and is 
+                  All content on LearnVanta, including videos, text, graphics, logos, and
+                  software, is the property of LearnVanta or its content providers and is
                   protected by copyright and other intellectual property laws.
                 </p>
                 <p>You may not:</p>
@@ -105,7 +105,7 @@ const TermsPage = () => {
               <div className="legal-section">
                 <h2>8. Limitation of Liability</h2>
                 <p>
-                  To the maximum extent permitted by law, EduStream shall not be liable for 
+                  To the maximum extent permitted by law, LearnVanta shall not be liable for
                   any indirect, incidental, special, consequential, or punitive damages arising 
                   from your use of our services.
                 </p>
@@ -114,7 +114,7 @@ const TermsPage = () => {
               <div className="legal-section">
                 <h2>9. Indemnification</h2>
                 <p>
-                  You agree to indemnify and hold harmless EduStream and its affiliates from 
+                  You agree to indemnify and hold harmless LearnVanta and its affiliates from
                   any claims, damages, or expenses arising from your use of our services or 
                   violation of these terms.
                 </p>

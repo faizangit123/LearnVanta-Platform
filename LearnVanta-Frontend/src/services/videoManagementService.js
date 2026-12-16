@@ -24,11 +24,11 @@ const normalizeVideo = (video) => {
     youtubeUrl: video.youtube_url,
     thumbnail: video.thumbnail,
     duration: video.duration,
-    chapterId: video.chapter?.id || video.chapter_id,
-    chapterName: video.chapter?.name || video.chapter_name || "",
+    chapterId: video.chapterId || video.chapter?.id || video.chapter_id,
+    chapterName: video.chapterName || video.chapter?.name || video.chapter_name || "",
     subjectId: video.subjectId,
     tags: video.tags || [],
-    isTrending: video.is_trending || false,
+    isTrending: video.isTrending ?? video.is_trending ?? false,
     createdAt: video.created_at,
     updatedAt: video.updated_at,
   };
@@ -39,7 +39,7 @@ const normalizeVideo = (video) => {
 // ============================================
 
 export const getAllVideos = async () => {
-  const data = await apiRequest("/content/videos/");
+  const data = await apiRequest("/content/admin/videos/");
   return safeArray(data).map(normalizeVideo);
 };
 
@@ -56,7 +56,7 @@ export const searchVideos = async (query) => {
 };
 
 export const getChaptersForForm = async (subjectId) => {
-  if (!subjectId) return [];
+  if (!subjectId) return apiRequest("/content/chapters/");
   const data = await apiRequest(`/content/chapters/${subjectId}/`);
   return Array.isArray(data) ? data : [];
 };
@@ -85,7 +85,7 @@ export const createVideo = async (videoData) => {
       youtube_url: videoData.youtubeUrl || "",
       thumbnail: videoData.thumbnail || "",
       duration: videoData.duration || "00:00",
-      chapter_id: videoData.chapterId,
+      chapter: videoData.chapterId,
       tags: videoData.tags || [],
       is_trending: videoData.isTrending || false,
     }),
@@ -121,7 +121,7 @@ export const updateVideo = async (videoId, videoData) => {
         youtube_url: videoData.youtubeUrl,
         thumbnail: videoData.thumbnail,
         duration: videoData.duration,
-        chapter_id: videoData.chapterId,
+        chapter: videoData.chapterId,
         tags: videoData.tags,
         is_trending: videoData.isTrending,
       }),

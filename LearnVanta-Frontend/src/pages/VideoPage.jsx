@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { MainLayout } from "../components/layout";
 import VideoPlayer from "../components/VideoPlayer";
 import VideoResources from "../components/VideoResources";
@@ -121,34 +121,40 @@ const VideoPage = () => {
   const [subject, setSubject] = useState(null);
   const [classData, setClassData] = useState(null);
 
-useEffect(() => {
-  apiRequest(`/content/videos/${videoId}/`)
-    .then((data) => {
-      setVideo(data);
-      setChapter(data.chapter);
-      setSubject(data.subject);
-      setClassData(data.class_data);
-    })
-    .catch(() => {
-      setVideo(null);
-    });
-}, [videoId]);
-
-  
-  // // Check if video is part of a playlist
-  // const playlist = video ? getPlaylistForVideo(video.id) : null;
-  // const playlistVideos = playlist ? getPlaylistVideos(playlist.id) : [];
-  
-  // // Related videos (excludes playlist videos if in playlist)
-  // const relatedVideos = video ? getRelatedVideos(video, 5) : [];
-  
-  // Chapter videos (fallback if no related)
-  // const chapterVideos = chapter 
-  //   ? getVideosByChapter(chapter.id).filter(v => v.id !== videoId).slice(0, 4)
-  //   : [];
-
-  const [isLiked, setIsLiked] = useState(false);
   const [currentVideoTime, setCurrentVideoTime] = useState(0);
+  const [search] = useSearchParams();
+  const [pending, setPending] = useState(true);
+  const [suggestions, setSuggestions] = useState([]);
+  const [resources, setResources] = useState([]);
+  const player = useRef(null);
+  const lastTime = useRef(null);
+  useEffect(() => {
+    let active = true;
+    setPending(true);
+    setCurrentVideoTime(0);
+    setSuggestions([]);
+    apiRequest('/content/videos/' + videoId + '/')
+      .then(data => {
+        if (!active) return;
+        setVideo({...data, videoType: data.video_type, videoUrl: data.video_url});
+        setChapter(data.chapter);
+        setResources([]);
+        apiRequest('/resources/chapters/' + data.chapter.id + '/').then(rows => {
+          if (active) setResources(rows.map(r => ({...r, url: r.file_url})));
+        }).catch(() => {});
+        setSubject(data.subject);
+        setClassData(data.class_data);
+        apiRequest('/content/videos/?subject=' + data.subject.id).then(rows => {
+          if (active) setSuggestions(rows.filter(item => item.id !== videoId));
+        }).catch(() => {});
+      })
+      .catch(() => { if (active) setVideo(null); })
+      .finally(() => { if (active) setPending(false); });
+    return () => { active = false; };
+  }, [videoId]);
+
+
+
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const videoPlayerRef = useRef(null);
   
@@ -156,11 +162,12 @@ useEffect(() => {
   const { showLoginPrompt } = useAuthPrompt();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { addToHistory } = useWatchHistory();
-  const { progress, loadProgress, updateProgress, forceUpdateProgress } = useWatchProgress(videoId);
+  const { progress, isLoading: loadingProgress, updateProgress, forceUpdateProgress } = useWatchProgress(videoId);
   const { openMiniPlayer } = useMiniPlayer();
   const isVideoFavorite = isFavorite(videoId);
 
   const handleToggleFavorite = async () => {
+  if (!isAuthenticated) return showLoginPrompt("favorites");
   if (!video || !chapter) return;
 
   await toggleFavorite({
@@ -173,53 +180,42 @@ useEffect(() => {
 };
 
   useEffect(() => {
-    loadProgress();
-  }, [loadProgress]);
+    if (video?.id === videoId) addToHistory(video);
+  }, [video, videoId, addToHistory]);
 
-  // Add to watch history when video is opened
-  useEffect(() => {
-    if (video && chapter) {
-      addToHistory(video.id);
-
-    }
-  }, [videoId, video, chapter]);
-
-  // Handle video time updates (save progress)
   const handleVideoTimeUpdate = (currentTime, duration) => {
-    setCurrentVideoTime(currentTime);
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    lastTime.current = [currentTime, duration];
+    setCurrentVideoTime(Math.floor(currentTime));
     updateProgress(currentTime, duration);
   };
 
-  // Save progress when leaving page
   useEffect(() => {
-    return () => {
-      if (currentVideoTime > 0) {
-        forceUpdateProgress(currentVideoTime, progress.duration || currentVideoTime);
-      }
+    const save = () => {
+      if (lastTime.current) forceUpdateProgress(...lastTime.current);
     };
-  }, [currentVideoTime, progress.duration]);
+    window.addEventListener('pagehide', save);
+    return () => {
+      window.removeEventListener('pagehide', save);
+      save();
+      lastTime.current = null;
+    };
+  }, [forceUpdateProgress]);
 
-  // const handleToggleFavorite = async () => {
-  //   if (video && chapter) {
-  //     const result = await toggleFavorite({
-  //       id: video.id,   
-  //       title: video.title,
-  //       thumbnail: video.thumbnail,
-  //       duration: video.duration,
-  //       chapterName: chapter.name,
-  //     });
-  //     setIsVideoFavorite(result);
-  //   }
-  // };
-
-  // Handle seeking to a specific time in video (for note timestamps)
-  const handleSeekToTime = (timestamp) => {
-    // This would need video player integration - for now just scroll to player
-    if (videoPlayerRef.current) {
-      videoPlayerRef.current.scrollIntoView({ behavior: "smooth" });
+  const handleSeekToTime = seconds => {
+    player.current?.seek(seconds);
+    videoPlayerRef.current?.scrollIntoView({block: "center"});
+  };
+  const [shared, setShared] = useState("");
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: video.title, url: location.href });
+      else { await navigator.clipboard.writeText(location.href); setShared("Copied"); }
+    } catch (e) {
+      if (e.name !== 'AbortError') window.prompt("Copy lesson link", location.href);
     }
   };
-
+  if (pending || loadingProgress) return <MainLayout><p role="status" className="loading-screen">Loading lesson…</p></MainLayout>;
   if (!video || !chapter || !subject || !classData) {
     return (
       <MainLayout>
@@ -268,7 +264,8 @@ useEffect(() => {
               {/* Video Player Component */}
               <VideoPlayer 
                video={video} 
-               initialTime={progress.currentTime}
+               ref={player} key={videoId}
+               initialTime={search.has("t") ? Number(search.get("t")) : progress.currentTime}
                onTimeUpdate={handleVideoTimeUpdate}
 
                />
@@ -302,20 +299,14 @@ useEffect(() => {
                     </span>
                   </div>
                   <div className="video-stats-right">
-                    <button 
-                      className={`action-btn ${isLiked ? 'active' : ''}`}
-                      onClick={() => setIsLiked(!isLiked)}
-                    >
-                      <ThumbsUpIcon />
-                      <span>{video.likes + (isLiked ? 1 : 0)}</span>
-                    </button>
-                    <button className="action-btn">
+
+                    <button className="action-btn" aria-label="Share" onClick={share}>
                       <ShareIcon />
-                      <span>Share</span>
+                      <span>{shared || "Share"}</span>
                     </button>
                     <button 
                       className={`action-btn ${isVideoFavorite ? 'active favorite' : ''}`}
-                      onClick={handleToggleFavorite}
+                      aria-label={isVideoFavorite ? "Saved" : "Save"} onClick={handleToggleFavorite}
                     >
                       <HeartIcon filled={isVideoFavorite} />
                       <span>{isVideoFavorite ? 'Saved' : 'Save'}</span>
@@ -323,7 +314,7 @@ useEffect(() => {
                     {video.video_type === "direct" && (
                       <button 
                         className="action-btn"
-                        onClick={() => openMiniPlayer(video, currentVideoTime)}
+                        aria-label="Mini player" onClick={() => openMiniPlayer(video, currentVideoTime)}
                         title="Mini player"
                       >
                         <PipIcon />
@@ -352,15 +343,19 @@ useEffect(() => {
                   <p>{video.description}</p>
                 </div>
 
-                {/* Resources Section */}
-                <VideoResources resources={video.resources || []} />
+                {video.youtube_id && (
+                <a className="btn btn-outline btn-sm" href={'https://www.youtube.com/watch?v=' + video.youtube_id}
+                   target="_blank" rel="noopener noreferrer">Open lesson on YouTube ↗</a>
+              )}
+              {/* Resources Section */}
+                <VideoResources resources={resources} />
 
                 {/* Notes Section */}
                 <VideoNotes
                   videoId={videoId}
                   videoTitle={video.title}
                   currentTime={currentVideoTime}
-                  onSeekToTime={() => videoPlayerRef.current?.scrollIntoView()}
+                  onSeekToTime={handleSeekToTime}
                 />
 
                 <div className="video-chapter-link">
@@ -382,8 +377,8 @@ useEffect(() => {
             currentVideo={video}
             playlist={null}
             playlistVideos={[]}
-            relatedVideos={[]}
-            chapterVideos={[]}
+            relatedVideos={suggestions.filter(v => v.chapterId !== chapter.id).slice(0, 5)}
+            chapterVideos={suggestions.filter(v => v.chapterId === chapter.id)}
             chapter={chapter}
 
             />

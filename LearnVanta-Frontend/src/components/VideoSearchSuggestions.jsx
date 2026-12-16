@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiRequest } from "../config/api.js";
 
 // Icons
@@ -61,7 +61,7 @@ const [chapterSuggestions, setChapterSuggestions] = useState([]);
 const [trendingVideos, setTrendingVideos] = useState([]);
   const inputRef = useRef(null);
   const dropdownRef = useRef(null);
-  const navigate = useNavigate();
+
 
   useEffect(() => {
   if (!value || value.length < 2) {
@@ -325,7 +325,7 @@ useEffect(() => {
       width: '2rem',
       height: '2rem',
       borderRadius: '0.5rem',
-      backgroundColor: 'hsla(var(--primary), 0.1)',
+      backgroundColor: 'hsl(var(--primary) / 0.1)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -502,7 +502,7 @@ useEffect(() => {
                         style={styles.suggestionItem}
                         className="suggestion-item"
                       >
-                        <div style={{ ...styles.iconBox, backgroundColor: 'hsla(var(--accent), 0.1)', color: 'hsl(var(--accent))' }}>
+                        <div style={{ ...styles.iconBox, backgroundColor: 'hsl(var(--accent) / 0.1)', color: 'hsl(var(--accent))' }}>
                           <BookOpenIcon />
                         </div>
                         <span style={{ ...styles.suggestionTitle, whiteSpace: 'normal' }}>
@@ -529,7 +529,7 @@ useEffect(() => {
       <style>{`
         .video-search-input:focus {
           border-color: hsl(var(--primary));
-          box-shadow: 0 0 0 3px hsla(var(--primary), 0.2);
+          box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2);
         }
         .video-search-input::placeholder {
           color: hsl(var(--foreground-secondary));
@@ -542,7 +542,7 @@ useEffect(() => {
           color: hsl(var(--primary-foreground));
         }
         .search-highlight {
-          background-color: hsla(var(--primary), 0.2);
+          background-color: hsl(var(--primary) / 0.2);
           color: hsl(var(--primary));
           border-radius: 2px;
           padding: 0 2px;

@@ -54,7 +54,7 @@ if (!isAuthenticated) return null;
     setAvatarMessage({ type: "", text: "" });
     
     try {
-      const updatedUser = await updateUserProfile(user.id, { avatar: avatarData });
+      const updatedUser = await updateUserProfile({ avatar: avatarData });
       updateUser(updatedUser);
       setAvatarMessage({ 
         type: "success", 
@@ -79,7 +79,7 @@ if (!isAuthenticated) return null;
     setProfileMessage({ type: "", text: "" });
     
     try {
-      const updatedUser = await updateUserProfile(user.id, { name: name.trim() });
+      const updatedUser = await updateUserProfile({ name: name.trim() });
       updateUser(updatedUser);
       setProfileMessage({ type: "success", text: "Profile updated successfully!" });
     } catch (error) {
@@ -96,8 +96,8 @@ if (!isAuthenticated) return null;
       setPasswordMessage({ type: "error", text: "Current password is required" });
       return;
     }
-    if (newPassword.length < 6) {
-      setPasswordMessage({ type: "error", text: "New password must be at least 6 characters" });
+    if (newPassword.length < 8) {
+      setPasswordMessage({ type: "error", text: "New password must be at least 8 characters" });
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -109,9 +109,9 @@ if (!isAuthenticated) return null;
     setPasswordMessage({ type: "", text: "" });
     
     try {
-      await updateUserProfile(user.id, { 
-        currentPassword, 
-        newPassword 
+      await updateUserProfile({
+        current_password: currentPassword,
+        new_password: newPassword
       });
       setCurrentPassword("");
       setNewPassword("");
@@ -367,7 +367,7 @@ if (!isAuthenticated) return null;
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   style={styles.input}
-                  placeholder="Enter new password (min 6 characters)"
+                  placeholder="Enter new password (min 8 characters)"
                 />
               </div>
               <div style={styles.formGroup}>

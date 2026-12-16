@@ -46,6 +46,8 @@ const VerifyEmailPage = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+    let timer;
     const verify = async () => {
       if (!token) {
         setStatus("no-token");
@@ -54,18 +56,21 @@ const VerifyEmailPage = () => {
 
       try {
         await verifyEmail(token);
+        if (!active) return;
         setStatus("success");
         // Auto-redirect to login after 3 seconds
-        setTimeout(() => {
+        timer = setTimeout(() => {
           navigate("/login");
         }, 3000);
       } catch (err) {
+        if (!active) return;
         setError(err.message);
         setStatus("error");
       }
     };
 
-    verify();
+    const start = setTimeout(verify, 0);
+    return () => { active = false; clearTimeout(start); clearTimeout(timer); };
   }, [token, navigate]);
 
   const renderContent = () => {
@@ -78,7 +83,7 @@ const VerifyEmailPage = () => {
                 width: "5rem",
                 height: "5rem",
                 borderRadius: "50%",
-                backgroundColor: "hsla(var(--primary), 0.1)",
+                backgroundColor: "hsl(var(--primary) / 0.1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -105,7 +110,7 @@ const VerifyEmailPage = () => {
                 width: "5rem",
                 height: "5rem",
                 borderRadius: "50%",
-                backgroundColor: "hsla(var(--success), 0.1)",
+                backgroundColor: "hsl(var(--success) / 0.1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -139,7 +144,7 @@ const VerifyEmailPage = () => {
                 width: "5rem",
                 height: "5rem",
                 borderRadius: "50%",
-                backgroundColor: "hsla(var(--error), 0.1)",
+                backgroundColor: "hsl(var(--error) / 0.1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -175,7 +180,7 @@ const VerifyEmailPage = () => {
                 width: "5rem",
                 height: "5rem",
                 borderRadius: "50%",
-                backgroundColor: "hsla(var(--primary), 0.1)",
+                backgroundColor: "hsl(var(--primary) / 0.1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -219,7 +224,7 @@ const VerifyEmailPage = () => {
             <div className="auth-logo-icon">
               <GraduationCapIcon />
             </div>
-            <span>LearVanta</span>
+            <span>LearnVanta</span>
           </Link>
         </div>
         {renderContent()}
